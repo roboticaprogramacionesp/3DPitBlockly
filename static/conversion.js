@@ -12918,40 +12918,43 @@ Blockly.Blocks["dict_create_with"].decompose = function (workspace) {
   return containerBlock;
 };
 
+// Con los eventos encendidos: así el par nuevo queda en el mismo grupo que el
+// cambio del mutador y un solo Deshacer lo quita. (Antes se apagaban, el par
+// se quedaba suelto y Deshacer ya no lo podía quitar.)
 Blockly.Blocks["dict_create_with"].compose = function (containerBlock) {
-  Blockly.Events.disable();
-
   let itemBlock = containerBlock.getInputTargetBlock("STACK");
-
-  const connections = [];
-
-  while (itemBlock) {
-    connections.push(itemBlock.valueConnection_);
+  const items = [];
+  while (itemBlock && !itemBlock.isInsertionMarker()) {
+    items.push(itemBlock);
     itemBlock =
       itemBlock.nextConnection && itemBlock.nextConnection.targetBlock();
   }
+  const connections = items.map((it) => it.valueConnection_);
 
-  const oldCount = this.itemCount_;
-  this.itemCount_ = connections.length;
-
-  this.updateShape_();
-
-  // -------- reconectar existentes --------
+  // -------- soltar los pares que se quitaron en el mutador --------
   for (let i = 0; i < this.itemCount_; i++) {
-    if (connections[i]) {
-      this.getInput("ADD" + i).connection.connect(connections[i]);
-    } else if (i >= oldCount) {
-      // 👇 NUEVO ELEMENTO → crear dict_pair automático
-      const pairBlock = this.workspace.newBlock("dict_pair");
-
-      pairBlock.initSvg();
-      pairBlock.render();
-
-      this.getInput("ADD" + i).connection.connect(pairBlock.outputConnection);
-    }
+    const input = this.getInput("ADD" + i);
+    const conn = input && input.connection.targetConnection;
+    if (conn && connections.indexOf(conn) === -1) conn.disconnect();
   }
 
-  Blockly.Events.enable();
+  this.itemCount_ = items.length;
+  this.updateShape_();
+
+  for (let i = 0; i < this.itemCount_; i++) {
+    if (connections[i]) {
+      Blockly.Mutator.reconnect(connections[i], this, "ADD" + i);
+    } else {
+      // 👇 NUEVO ELEMENTO → crear dict_pair automático. Se guarda su conexión
+      // en el elemento del mutador: compose se llama varias veces mientras
+      // el mutador está abierto y las siguientes deben reconectarlo.
+      const pairBlock = this.workspace.newBlock("dict_pair");
+      pairBlock.initSvg();
+      pairBlock.render();
+      this.getInput("ADD" + i).connection.connect(pairBlock.outputConnection);
+      items[i].valueConnection_ = pairBlock.outputConnection;
+    }
+  }
 };
 
 Blockly.Blocks["dict_create_with"].saveConnections = function (containerBlock) {
@@ -12969,8 +12972,10 @@ Blockly.Blocks["dict_create_with"].saveConnections = function (containerBlock) {
 };
 
 Blockly.Blocks["dict_create_with"].updateShape_ = function () {
-  // -------- eliminar SOLO inputs ADD --------
-  let i = 0;
+  // -------- quitar SOLO los inputs ADD que sobran --------
+  // (Quitar un input suelta el par que tiene conectado: los que se quedan
+  // no se tocan.)
+  let i = this.itemCount_;
   while (this.getInput("ADD" + i)) {
     this.removeInput("ADD" + i);
     i++;
@@ -12999,9 +13004,11 @@ Blockly.Blocks["dict_create_with"].updateShape_ = function () {
     this.appendDummyInput("OPEN").appendField("hacer un diccionario");
   }
 
-  // -------- pares --------
+  // -------- pares que faltan --------
   for (let i = 0; i < this.itemCount_; i++) {
-    this.appendValueInput("ADD" + i).setCheck("DictPair");
+    if (!this.getInput("ADD" + i)) {
+      this.appendValueInput("ADD" + i).setCheck("DictPair");
+    }
   }
 };
 
@@ -13280,9 +13287,12 @@ Blockly.Extensions.register("matrix_8x8_extension2", function () {
     }
   }
 
-  // Evento para actualizar la matriz al seleccionar un emote
+  // Evento para actualizar la matriz al seleccionar un emote (solo en este
+  // bloque). Al deshacer o rehacer (recordUndo falso) no se pinta: Blockly
+  // ya repite los cambios de píxeles que quedaron grabados.
   this.setOnChange(function (event) {
-    if (event.type === Blockly.Events.BLOCK_CHANGE && event.name === "EMOTE") {
+    if (event.type === Blockly.Events.BLOCK_CHANGE && event.blockId === this.id &&
+        event.name === "EMOTE" && event.recordUndo) {
       const emote = this.getFieldValue("EMOTE");
       const patterns = {
         blank: Array(8).fill("00000000"),
@@ -14009,15 +14019,19 @@ Blockly.Extensions.register("matrix_8x8_extension2", function () {
       };
       const pattern = patterns[emote];
       if (pattern) {
-        for (let row = 0; row < 8; row++) {
-          for (let col = 0; col < 8; col++) {
-            const bit = pattern[row][col];
-            this.setFieldValue(bit, `PIXEL_${row}_${col}`);
-            const field = this.getField(`PIXEL_${row}_${col}`);
-            if (field && typeof field.setValue === "function") {
-              field.setValue(bit);
+        // Los píxeles van en el mismo grupo que el cambio de emote: un solo
+        // Deshacer regresa el emote y el dibujo anterior juntos.
+        if (!event.group) event.group = Blockly.utils.genUid();
+        const grupoAntes = Blockly.Events.getGroup();
+        Blockly.Events.setGroup(event.group);
+        try {
+          for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+              this.setFieldValue(pattern[row][col], `PIXEL_${row}_${col}`);
             }
           }
+        } finally {
+          Blockly.Events.setGroup(grupoAntes);
         }
       }
     }
@@ -14289,19 +14303,28 @@ Blockly.Extensions.register("auto_comment", function () {
   this.setCommentText("Bloque configurable");
 });
 
+// Las etiquetas IN1/IN2 ↔ IN3/IN4 solo se ven, no se guardan: se cambian
+// con los eventos apagados. Si generaran eventos, Deshacer las grabaría y
+// cada deshacer las volvería a poner (el botón se quedaba atorado en IN4).
+// Va en el validador de "motor" para que también se actualicen al cargar
+// un proyecto, al deshacer y al rehacer.
 Blockly.Extensions.register("motor_label_update", function () {
-  this.setOnChange(function (event) {
-    if (!event) return;
-
-    const motor = this.getFieldValue("motor");
-
-    if (motor === "A") {
-      this.getField("LABEL1").setValue("IN1");
-      this.getField("LABEL2").setValue("IN2");
-    } else if (motor === "B") {
-      this.getField("LABEL1").setValue("IN3");
-      this.getField("LABEL2").setValue("IN4");
+  const block = this;
+  function ponerEtiquetas(motor) {
+    const l1 = motor === "B" ? "IN3" : "IN1";
+    const l2 = motor === "B" ? "IN4" : "IN2";
+    if (block.getFieldValue("LABEL1") === l1 && block.getFieldValue("LABEL2") === l2) return;
+    Blockly.Events.disable();
+    try {
+      block.getField("LABEL1").setValue(l1);
+      block.getField("LABEL2").setValue(l2);
+    } finally {
+      Blockly.Events.enable();
     }
+  }
+  this.getField("motor").setValidator(function (motor) {
+    ponerEtiquetas(motor);
+    return motor;
   });
 });
 // =============================================
