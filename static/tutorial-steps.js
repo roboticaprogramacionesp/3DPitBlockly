@@ -202,7 +202,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Fase VERDE: esperar",
-        desc: "Ve a <b>Tiempo</b> y arrastra otro bloque <em>time_sleep</em> después del bloque verde. Ajusta el valor a <b>2</b> segundos.",
+        desc: "Ve a <b>Tiempo</b> y arrastra otro bloque <em>esperar</em> después del bloque verde. Ajusta el valor a <b>2</b> segundos.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -212,7 +212,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Fase AMARILLO: esperar",
-        desc: "Ve a <b>Tiempo</b> y arrastra el último bloque <em>time_sleep</em> después del bloque amarillo. Ajusta el valor a <b>1</b> segundo. Al terminar, el ciclo vuelve a empezar en rojo, igual que un semáforo real.",
+        desc: "Ve a <b>Tiempo</b> y arrastra el último bloque <em>esperar</em> después del bloque amarillo. Ajusta el valor a <b>1</b> segundo. Al terminar, el ciclo vuelve a empezar en rojo, igual que un semáforo real.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -618,7 +618,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Agrega una espera",
-        desc: "Ve a <b>Tiempo</b> y arrastra el bloque <em>time_sleep</em> al final del ciclo. Ajusta el valor a <b>0.5</b> segundos para no saturar el monitor serial.",
+        desc: "Ve a <b>Tiempo</b> y arrastra el bloque <em>esperar</em> al final del ciclo. Ajusta el valor a <b>0.5</b> segundos para no saturar el monitor serial.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -891,7 +891,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Espera un instante",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>0.3</b> segundos.",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em>. Ajusta el valor a <b>0.3</b> segundos.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -906,7 +906,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Espera mientras retrocede",
-        desc: "Ve a <b>Tiempo</b> y arrastra otro <em>time_sleep</em>. Ajusta el valor a <b>0.5</b> segundos, para alejarse del obstáculo.",
+        desc: "Ve a <b>Tiempo</b> y arrastra otro <em>esperar</em>. Ajusta el valor a <b>0.5</b> segundos, para alejarse del obstáculo.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -921,7 +921,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Espera mientras gira",
-        desc: "Ve a <b>Tiempo</b> y arrastra otro <em>time_sleep</em>. Ajusta el valor a <b>0.4</b> segundos.",
+        desc: "Ve a <b>Tiempo</b> y arrastra otro <em>esperar</em>. Ajusta el valor a <b>0.4</b> segundos.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -956,7 +956,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Agrega una pausa corta",
-        desc: "Ve a <b>Tiempo</b> y arrastra el último <em>time_sleep</em>, como último bloque del ciclo (fuera de los dos <em>Si</em>). Ajusta el valor a <b>0.1</b> segundos, solo para no saturar las lecturas del sensor.",
+        desc: "Ve a <b>Tiempo</b> y arrastra el último <em>esperar</em>, como último bloque del ciclo (fuera de los dos <em>Si</em>). Ajusta el valor a <b>0.1</b> segundos, solo para no saturar las lecturas del sensor.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -1031,7 +1031,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Agrega una espera",
-        desc: "Ve a <b>Tiempo</b> y arrastra el bloque <em>time_sleep</em>. Ajusta el valor a <b>1</b> segundo para que el color se vea antes de continuar.",
+        desc: "Ve a <b>Tiempo</b> y arrastra el bloque <em>esperar</em>. Ajusta el valor a <b>1</b> segundo para que el color se vea antes de continuar.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -1152,78 +1152,78 @@ var TUTORIALS = {
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "init_dc_motor", bloqueLabel: "Preparar Motor DC (L298N)"
       },
       {
-        titulo: "Arrastra: Motor A ('Mover en horario')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> colocar debajo del bloque de inicio. El motor A controla la salida OUT1 y OUT2 de lado izquierda, a través de las entradas IN1/IN2 del L298N. Establece en IN1 en <b>on</b> para encenderlo y IN2 en <b>off</b> para apagarlo.",
+        titulo: "Motor A (izquierdo): gira en sentido horario",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> debajo del bloque de preparar. El motor <b>A</b> es el del lado izquierdo: usa las salidas OUT1 y OUT2, que se controlan con IN1 e IN2. Pon IN1 en <b>on</b> e IN2 en <b>off</b>: la corriente pasa en un sentido y el motor gira en sentido horario.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Arrastra: Motor A ('Mover en horario')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> cambiar A por B. El motor B controla la salida OUT3 y OUT4 de lado derecho, a través de las entradas IN3/IN4 del L298N. Establece IN3 en <b>on</b> para encenderlo y IN4 en <b>off</b> para apagarlo.",
+        titulo: "Motor B (derecho): gira en sentido horario",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Cambia el motor de <b>A</b> a <b>B</b> (los letreros cambian a IN3 e IN4) y pon IN3 en <b>on</b> e IN4 en <b>off</b>: el motor B (lado derecho, salidas OUT3 y OUT4) también gira en sentido horario.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Esperar 1 segundo.",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>1</b> segundo.",
+        titulo: "Espera 1 segundo",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em> debajo. Pon <b>1</b> segundo: los dos motores giran durante ese tiempo.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
-        titulo: "Arrastra: Motor A ('Mover en anti-horario')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em>. Establece IN1 a <b>off</b> y establce IN2 a <b>on</b>.",
+        titulo: "Motor A (izquierdo): gira en sentido antihorario",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Deja el motor en <b>A</b> y pon IN1 en <b>off</b> e IN2 en <b>on</b>: al cambiar el orden, la corriente va al revés y el motor gira hacia el otro lado.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Arrastra: Motor A ('Mover en anti-horario')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> cambiar A por B. Establece IN3 a <b>off</b> y establce IN4 a <b>on</b>.",
+        titulo: "Motor B (derecho): gira en sentido antihorario",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Cambia el motor de <b>A</b> a <b>B</b> (los letreros cambian a IN3 e IN4) y pon IN3 en <b>off</b> e IN4 en <b>on</b>: el motor B también gira hacia el otro lado.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Esperar 1 segundo.",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>1</b> segundo.",
+        titulo: "Espera 1 segundo",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em> debajo. Pon <b>1</b> segundo: los dos motores giran al revés durante ese tiempo.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
-        titulo: "Arrastra: Motor A ('Girar a la derecha')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em>. Establece IN1 a <b>off</b> y establce IN2 a <b>on</b>.",
+        titulo: "Girar a la derecha: el motor A avanza",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Deja el motor en <b>A</b> y pon IN1 en <b>on</b> e IN2 en <b>off</b>: para dar vuelta a la derecha, la rueda izquierda sigue avanzando…",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Arrastra: Motor A ('Girar a la derecha')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> cambiar A por B. Establece IN3 a <b>off</b> y establece IN4 a <b>off</b>.",
+        titulo: "Girar a la derecha: el motor B se detiene",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Cambia el motor de <b>A</b> a <b>B</b> (los letreros cambian a IN3 e IN4) y pon IN3 en <b>off</b> e IN4 en <b>off</b>: …y la rueda derecha se detiene. Así el carrito gira hacia la derecha.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Esperar 1 segundo.",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>1</b> segundo.",
+        titulo: "Espera 1 segundo",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em> debajo. Pon <b>1</b> segundo: el tiempo que dure el giro.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
-        titulo: "Arrastra: Motor A ('Girar a la izquierda')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em>. Establece IN1 a <b>off</b> y establce IN2 a <b>off</b>.",
+        titulo: "Girar a la izquierda: el motor A se detiene",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Deja el motor en <b>A</b> y pon IN1 en <b>off</b> e IN2 en <b>off</b>: para dar vuelta a la izquierda, ahora la rueda izquierda se detiene…",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Arrastra: Motor A ('Girar a la izquierda')",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> cambiar A por B. Establece IN3 a <b>off</b> y establce IN4 a <b>on</b>.",
+        titulo: "Girar a la izquierda: el motor B avanza",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Cambia el motor de <b>A</b> a <b>B</b> (los letreros cambian a IN3 e IN4) y pon IN3 en <b>on</b> e IN4 en <b>off</b>: …y la rueda derecha avanza. Así el carrito gira hacia la izquierda.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Esperar 1 segundo.",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>1</b> segundo.",
+        titulo: "Espera 1 segundo",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em> debajo. Pon <b>1</b> segundo: el tiempo que dure el giro.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
-        titulo: "Arrastra: Motor A (Deterner)",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em>. Establece IN1 a <b>off</b> y establce IN2 a <b>off</b>.",
+        titulo: "Detén el motor A",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Deja el motor en <b>A</b> y pon IN1 en <b>off</b> e IN2 en <b>off</b>: con los dos en off no pasa corriente y el motor A se detiene.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Arrastra: Motor A (Deterner)",
-        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra <em>Controlar Motor DC (encender/apagar)</em> cambiar A por B. Establece IN3 a <b>off</b> y establce IN4 a <b>off</b>.",
+        titulo: "Detén el motor B",
+        desc: "Ve a <b>Actuadores › Motor DC</b> y arrastra otro <em>Controlar Motor DC (encender/apagar)</em> debajo. Cambia el motor de <b>A</b> a <b>B</b> (los letreros cambian a IN3 e IN4) y pon IN3 en <b>off</b> e IN4 en <b>off</b>: ahora los dos motores quedan detenidos. 💡 Si alguno gira al revés de lo que esperabas, intercambia sus dos cables en el L298N.",
         highlightCat: "Motor DC", expandCat: "Actuadores", bloque: "move_dc_motor1_on_off", bloqueLabel: "Controlar Motor DC (encender/apagar)"
       },
       {
-        titulo: "Esperar 1 segundo.",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>1</b> segundo.",
+        titulo: "Espera 1 segundo",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em> debajo. Pon <b>1</b> segundo: el programa termina con los motores detenidos.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -1288,7 +1288,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Esperar 2 segundos",
-        desc: "Ve a <b>Tiempo</b> y arrastra <em>time_sleep</em>. Ajusta el valor a <b>2</b> segundos, para ver el relay encendido antes de apagarlo.",
+        desc: "Ve a <b>Tiempo</b> y arrastra <em>esperar</em>. Ajusta el valor a <b>2</b> segundos, para ver el relay encendido antes de apagarlo.",
         highlightCat: "Tiempo", expandCat: null, bloque: "time_sleep"
       },
       {
@@ -1827,7 +1827,7 @@ var TUTORIALS = {
       },
       {
         titulo: "Agrega una pausa",
-        desc: "Ve a <b>Tiempo</b> y agrega <em>time_sleep</em> con valor de <b>1 segundo</b>.",
+        desc: "Ve a <b>Tiempo</b> y agrega <em>esperar</em> con valor de <b>1 segundo</b>.",
         highlightCat: "Tiempo",
         expandCat: null,
         bloque: "time_sleep"
