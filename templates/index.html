@@ -3522,6 +3522,39 @@
               <field name="NAME">qmc</field>
             </block>
           </category>
+          <!-- Sensores del firmware (static/bloques_sensores_extra.js) -->
+          <category name="SHT3x Temp/Humedad">
+            <block type="sht3x_init"><field name="NAME">sht</field><field name="ID">0</field><field name="SDA">21</field><field name="SCL">22</field></block>
+            <block type="sht3x_read"><field name="NAME">sht</field><field name="WHAT">temp_celsius</field></block>
+            <block type="sht3x_read"><field name="NAME">sht</field><field name="WHAT">humidity</field></block>
+          </category>
+          <category name="BME280 Presión/Humedad">
+            <block type="bme280_init"><field name="NAME">bme</field><field name="ID">0</field><field name="SDA">21</field><field name="SCL">22</field></block>
+            <block type="bme280_read"><field name="NAME">bme</field><field name="WHAT">T</field></block>
+            <block type="bme280_read"><field name="NAME">bme</field><field name="WHAT">P</field></block>
+            <block type="bme280_read"><field name="NAME">bme</field><field name="WHAT">H</field></block>
+            <block type="bme280_read"><field name="NAME">bme</field><field name="WHAT">ALT</field></block>
+          </category>
+          <category name="MLX90614 Termómetro IR">
+            <block type="mlx90614_init"><field name="NAME">mlx</field><field name="ID">0</field><field name="SDA">21</field><field name="SCL">22</field></block>
+            <block type="mlx90614_read"><field name="NAME">mlx</field><field name="WHAT">OBJ</field></block>
+            <block type="mlx90614_read"><field name="NAME">mlx</field><field name="WHAT">AMB</field></block>
+          </category>
+          <category name="ADS1115 Analógico 16 bits">
+            <block type="ads1115_init"><field name="NAME">ads</field><field name="ID">0</field><field name="SDA">21</field><field name="SCL">22</field></block>
+            <block type="ads1115_read"><field name="NAME">ads</field></block>
+          </category>
+          <category name="Reloj DS1307">
+            <block type="ds1307_init"><field name="NAME">reloj</field><field name="ID">0</field><field name="SDA">21</field><field name="SCL">22</field></block>
+            <block type="ds1307_set"><field name="NAME">reloj</field><value name="Y"><shadow type="math_number"><field name="NUM">2026</field></shadow></value><value name="MO"><shadow type="math_number"><field name="NUM">9</field></shadow></value><value name="D"><shadow type="math_number"><field name="NUM">16</field></shadow></value><value name="H"><shadow type="math_number"><field name="NUM">8</field></shadow></value><value name="MI"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="S"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+            <block type="ds1307_read"><field name="NAME">reloj</field><field name="WHAT">H</field></block>
+          </category>
+        </category>
+        <!-- Reloj de 3 cables (static/bloques_sensores_extra.js) -->
+        <category name="Reloj DS1302">
+          <block type="ds1302_init"><field name="NAME">reloj</field><field name="CLK">18</field><field name="DAT">19</field><field name="RST">5</field></block>
+          <block type="ds1302_set"><field name="NAME">reloj</field><value name="Y"><shadow type="math_number"><field name="NUM">2026</field></shadow></value><value name="MO"><shadow type="math_number"><field name="NUM">9</field></shadow></value><value name="D"><shadow type="math_number"><field name="NUM">16</field></shadow></value><value name="H"><shadow type="math_number"><field name="NUM">8</field></shadow></value><value name="MI"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="S"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+          <block type="ds1302_read"><field name="NAME">reloj</field><field name="WHAT">H</field></block>
         </category>
 
         <category name="Modulos SPI">
@@ -5730,6 +5763,7 @@
   <script src="static/bloques_basicos.js"></script>
   <script src="static/bloques_internet.js"></script>
   <script src="static/bloques_tareas.js"></script>
+  <script src="static/bloques_sensores_extra.js"></script>
 
   <script src="static/animation.js"></script>
 
