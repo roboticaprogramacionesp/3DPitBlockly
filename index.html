@@ -2961,6 +2961,12 @@
           <block type="timer_init"></block>
           <block type="timer_stop"></block>
         </category>
+        <!-- Tareas en paralelo (static/bloques_tareas.js) -->
+        <category name="Tareas">
+          <block type="task_every"><value name="SEC"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+          <block type="task_forever"></block>
+          <block type="task_wait"><value name="SEC"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value></block>
+        </category>
       </category>
 
       <category name="LEDs" colour="#FF5252">
@@ -5704,6 +5710,7 @@
   <script src="static/servo_blocks.js"></script>
   <script src="static/bloques_basicos.js"></script>
   <script src="static/bloques_internet.js"></script>
+  <script src="static/bloques_tareas.js"></script>
 
   <script src="static/animation.js"></script>
 

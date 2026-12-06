@@ -979,11 +979,13 @@ Blockly.Python.timeEveryCode_ = function (block, interval) {
   Blockly.Python.definitions_["import_ticks"] =
     "from time import ticks_ms, ticks_diff";
 
-  Blockly.Python.definitions_["timer_init_" + timer] = `${timer} = ticks_ms()`;
+  // En una lista de un elemento: así se puede reiniciar también dentro de
+  // una función o tarea sin "global" (antes daba UnboundLocalError).
+  Blockly.Python.definitions_["timer_init_" + timer] = `${timer} = [ticks_ms()]`;
 
   return (
-    `if ticks_diff(ticks_ms(), ${timer}) >= ${interval}:\n` +
-    `  ${timer} = ticks_ms()\n` +
+    `if ticks_diff(ticks_ms(), ${timer}[0]) >= ${interval}:\n` +
+    `  ${timer}[0] = ticks_ms()\n` +
     statements
   );
 };
