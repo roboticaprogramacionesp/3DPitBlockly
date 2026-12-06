@@ -2,7 +2,7 @@
    Service Worker â€” 3DPit Blocks PWA
    ============================================================ */
 
-const CACHE_NAME = '3dpit-blocks-v149';
+const CACHE_NAME = '3dpit-blocks-v150';
 
 /* â”€â”€ INSTALL â”€â”€ */
 self.addEventListener('install', event => {
@@ -59,6 +59,7 @@ self.addEventListener('install', event => {
           './static/bloques_sensores_extra.js',
           './static/bloques_memoria_efectos.js',
           './static/bloques_panel_web.js',
+          './static/bloques_ble_hid.js',
           './static/tools/melodias.html',
           './static/tools/songs.js',
           './static/tools/pixel-editor.js',

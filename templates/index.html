@@ -5584,6 +5584,18 @@
           <block type="ble_on_receive"></block>
           <block type="ble_write"></block>
         </category>
+        <!-- BLE como teclado y mouse (static/bloques_ble_hid.js) -->
+        <category name="BLE Teclado y Mouse" colour="#3F51B5">
+          <block type="ble_hid_init"></block>
+          <block type="time_wait_until"><field name="MODE">UNTIL</field><value name="COND"><block type="ble_hid_connected"></block></value></block>
+          <block type="ble_hid_connected"></block>
+          <block type="ble_hid_type"><value name="TEXT"><shadow type="text"><field name="TEXT">¡Hola desde la ESP32! ñ á é</field></shadow></value></block>
+          <block type="ble_hid_key"></block>
+          <block type="ble_hid_combo"></block>
+          <block type="ble_hid_move"><value name="X"><shadow type="math_number"><field name="NUM">100</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+          <block type="ble_hid_click"></block>
+          <block type="ble_hid_scroll"><value name="N"><shadow type="math_number"><field name="NUM">-3</field></shadow></value></block>
+        </category>
 
         <category name="BluetoothClasico">
           <!-- ─── 🔵 Bluetooth Classic (SPP) ─── -->
@@ -5799,6 +5811,7 @@
   <script src="static/bloques_sensores_extra.js"></script>
   <script src="static/bloques_memoria_efectos.js"></script>
   <script src="static/bloques_panel_web.js"></script>
+  <script src="static/bloques_ble_hid.js"></script>
 
   <script src="static/animation.js"></script>
 
