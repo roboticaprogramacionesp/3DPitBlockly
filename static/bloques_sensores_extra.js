@@ -93,7 +93,30 @@
       inputsInline: true, previousStatement: null, nextStatement: null, colour: COLOR,
       tooltip: "Pone el reloj en hora. Hazlo una vez; después quítalo para que no se reinicie cada vez."
     },
-    leer("ds1302_read", "🕒 DS1302", "reloj", FECHA, "Una parte de la fecha y hora del reloj.")
+    leer("ds1302_read", "🕒 DS1302", "reloj", FECHA, "Una parte de la fecha y hora del reloj."),
+
+    /* PCA9685: 16 salidas PWM por I2C (servos o LEDs). No hay librería en el
+       firmware: el bloque genera un controlador corto en el programa. */
+    iniciarI2c("pca9685_init", "🦾 PCA9685", "pca", [["0x40", "0x40"], ["0x41", "0x41"], ["0x42", "0x42"], ["0x43", "0x43"]],
+      "Controla hasta 16 servos (o LEDs) con solo 2 cables. Alimenta los servos con 5 V aparte, en la bornera V+ del módulo, y une los GND."),
+    {
+      type: "pca9685_servo", message0: "🦾 PCA9685 %1 servo del canal %2 a %3 grados",
+      args0: [nombre("pca"), lista("CH", Array.from({ length: 16 }, function (_, i) { return [String(i), String(i)]; })), num("DEG")],
+      inputsInline: true, previousStatement: null, nextStatement: null, colour: COLOR,
+      tooltip: "Mueve el servo de ese canal (0 a 15) a un ángulo de 0 a 180."
+    },
+    {
+      type: "pca9685_pwm", message0: "🦾 PCA9685 %1 canal %2 encendido al %3 %",
+      args0: [nombre("pca"), lista("CH", Array.from({ length: 16 }, function (_, i) { return [String(i), String(i)]; })), num("PCT")],
+      inputsInline: true, previousStatement: null, nextStatement: null, colour: COLOR,
+      tooltip: "Para LEDs: 0 % apagado y 100 % encendido completo. (Con servos usa el bloque de grados.)"
+    },
+    {
+      type: "pca9685_release", message0: "🦾 PCA9685 %1 soltar canal %2",
+      args0: [nombre("pca"), lista("CH", Array.from({ length: 16 }, function (_, i) { return [String(i), String(i)]; }))],
+      previousStatement: null, nextStatement: null, colour: COLOR,
+      tooltip: "Deja de mandar señal a ese canal: el servo queda libre y no gasta energía."
+    }
   ]);
 
   if (PY) {
@@ -166,10 +189,53 @@
     PY["ds1302_read"] = function (b) {
       return [nom(b) + ".date_time()[" + IDX1302[b.getFieldValue("WHAT")] + "]", PY.ORDER_MEMBER];
     };
+
+    // Registros del PCA9685: MODE1 0x00, PRESCALE 0xFE, LED0_ON_L 0x06 (4 por canal).
+    var pca = function () {
+      PY.definitions_["import_time_mod"] = "import time";
+      return PY.provideFunction_("PCA9685", [
+        "class " + PY.FUNCTION_NAME_PLACEHOLDER_ + ":",
+        "  def __init__(self, i2c, direccion=0x40, frecuencia=50):",
+        "    self.i2c, self.dir = i2c, direccion",
+        "    self.i2c.writeto_mem(self.dir, 0x00, b'\\x00')",
+        "    previa = int(25000000 / 4096 / frecuencia + 0.5) - 1",
+        "    self.i2c.writeto_mem(self.dir, 0x00, b'\\x10')",
+        "    self.i2c.writeto_mem(self.dir, 0xFE, bytes([previa]))",
+        "    self.i2c.writeto_mem(self.dir, 0x00, b'\\x00')",
+        "    time.sleep_us(500)",
+        "    self.i2c.writeto_mem(self.dir, 0x00, b'\\xa1')",
+        "  def pwm(self, canal, apagar):",
+        "    apagar = max(0, min(4095, int(apagar)))",
+        "    self.i2c.writeto_mem(self.dir, 0x06 + 4 * int(canal), bytes([0, 0, apagar & 0xFF, apagar >> 8]))",
+        "  def servo(self, canal, grados):",
+        "    # 0° = 0.5 ms y 180° = 2.5 ms, en un ciclo de 20 ms (50 Hz).",
+        "    us = 500 + 2000 * max(0, min(180, grados)) / 180",
+        "    self.pwm(canal, us * 4096 / 20000)",
+        "  def porcentaje(self, canal, p):",
+        "    self.pwm(canal, 4095 * max(0, min(100, p)) / 100)"]);
+    };
+    PY["pca9685_init"] = function (b) {
+      var clase = pca();
+      PY.definitions_["import_machine_pin_i2c"] = "from machine import Pin, I2C";
+      return nom(b) + " = " + clase + "(" + i2c(b) + ", " + b.getFieldValue("ADDR") + ")\n";
+    };
+    PY["pca9685_servo"] = function (b) {
+      pca();
+      return nom(b) + ".servo(" + b.getFieldValue("CH") + ", " + v(b, "DEG", "90") + ")\n";
+    };
+    PY["pca9685_pwm"] = function (b) {
+      pca();
+      return nom(b) + ".porcentaje(" + b.getFieldValue("CH") + ", " + v(b, "PCT", "100") + ")\n";
+    };
+    PY["pca9685_release"] = function (b) {
+      pca();
+      return nom(b) + ".pwm(" + b.getFieldValue("CH") + ", 0)\n";
+    };
   }
 
   if (JS) {
-    ["sht3x_init", "bme280_init", "mlx90614_init", "ads1115_init", "ds1307_init", "ds1307_set", "ds1302_init", "ds1302_set"]
+    ["sht3x_init", "bme280_init", "mlx90614_init", "ads1115_init", "ds1307_init", "ds1307_set", "ds1302_init", "ds1302_set",
+      "pca9685_init", "pca9685_servo", "pca9685_pwm", "pca9685_release"]
       .forEach(function (t) { JS[t] = function () { return ""; }; });
     ["sht3x_read", "bme280_read", "mlx90614_read", "ads1115_read", "ds1307_read", "ds1302_read"]
       .forEach(function (t) { JS[t] = function () { return ["0", JS.ORDER_ATOMIC]; }; });

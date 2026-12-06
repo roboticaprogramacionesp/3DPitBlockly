@@ -3122,6 +3122,13 @@
             </value>
           </block>
         </category>
+        <!-- 16 servos por I2C (static/bloques_sensores_extra.js) -->
+        <category name="PCA9685 (16 servos)">
+          <block type="pca9685_init"><field name="NAME">pca</field><field name="ID">0</field><field name="SDA">21</field><field name="SCL">22</field></block>
+          <block type="pca9685_servo"><field name="NAME">pca</field><value name="DEG"><shadow type="math_number"><field name="NUM">90</field></shadow></value></block>
+          <block type="pca9685_pwm"><field name="NAME">pca</field><value name="PCT"><shadow type="math_number"><field name="NUM">50</field></shadow></value></block>
+          <block type="pca9685_release"><field name="NAME">pca</field></block>
+        </category>
 
         <category name="Stepper Motor">
           <block type="stepper_init"></block>
