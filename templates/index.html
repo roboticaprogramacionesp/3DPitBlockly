@@ -5426,6 +5426,31 @@
             </value>
           </block>
         </category>
+        <!-- Internet (static/bloques_internet.js) -->
+        <category name="Telegram" colour="#2AA3DD">
+          <block type="tg_init"><value name="TOKEN"><shadow type="text"><field name="TEXT">123456789:pega-aqui-el-token</field></shadow></value></block>
+          <block type="tg_check"></block>
+          <block type="tg_message"><field name="PART">TEXT</field></block>
+          <block type="tg_message"><field name="PART">CHAT</field></block>
+          <block type="tg_message"><field name="PART">NAME</field></block>
+          <block type="tg_send"><value name="TEXT"><shadow type="text"><field name="TEXT">¡Hola desde la ESP32!</field></shadow></value><value name="CHAT"><block type="tg_message"><field name="PART">CHAT</field></block></value></block>
+        </category>
+        <category name="Hora por internet" colour="#5C81A6">
+          <block type="ntp_sync"></block>
+          <block type="ntp_ok"></block>
+          <block type="ntp_part"></block>
+          <block type="ntp_text"></block>
+          <block type="ntp_text"><field name="FMT">FECHA</field></block>
+        </category>
+        <category name="MQTT" colour="#8E44AD">
+          <block type="mqtt_connect"><value name="SERVER"><shadow type="text"><field name="TEXT">broker.hivemq.com</field></shadow></value><value name="PORT"><shadow type="math_number"><field name="NUM">1883</field></shadow></value><value name="USER"><shadow type="text"><field name="TEXT"></field></shadow></value><value name="PASS"><shadow type="text"><field name="TEXT"></field></shadow></value></block>
+          <block type="mqtt_publish"><value name="MSG"><shadow type="math_number"><field name="NUM">25</field></shadow></value><value name="TOPIC"><shadow type="text"><field name="TEXT">3dpit/tuNombre/temperatura</field></shadow></value></block>
+          <block type="mqtt_subscribe"><value name="TOPIC"><shadow type="text"><field name="TEXT">3dpit/tuNombre/led</field></shadow></value></block>
+          <block type="mqtt_check"></block>
+          <block type="mqtt_message"><field name="PART">MSG</field></block>
+          <block type="mqtt_message"><field name="PART">TOPIC</field></block>
+          <block type="mqtt_connected"></block>
+        </category>
 
         <category name="Socket">
           <block type="socket_create"></block>
@@ -5697,6 +5722,7 @@
   <script src="static/melody_blocks.js"></script>
   <script src="static/servo_blocks.js"></script>
   <script src="static/bloques_basicos.js"></script>
+  <script src="static/bloques_internet.js"></script>
 
   <script src="static/animation.js"></script>
 
