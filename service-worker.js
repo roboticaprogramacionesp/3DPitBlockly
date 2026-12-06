@@ -2,7 +2,7 @@
    Service Worker â€” 3DPit Blocks PWA
    ============================================================ */
 
-const CACHE_NAME = '3dpit-blocks-v142';
+const CACHE_NAME = '3dpit-blocks-v143';
 
 /* â”€â”€ INSTALL â”€â”€ */
 self.addEventListener('install', event => {
@@ -27,6 +27,7 @@ self.addEventListener('install', event => {
           './static/xterm-addon-fit.js',
           './static/xterm-addon-links.js',
           './static/main.js',
+          './static/proyecto-extra.js',
           './static/animation.js',
           './static/conversion.js',
           './static/game-engine.js',
