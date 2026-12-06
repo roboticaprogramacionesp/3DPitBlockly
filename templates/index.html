@@ -5472,6 +5472,11 @@
               </shadow>
             </value>
           </block>
+          <!-- WiFi extra (static/bloques_internet.js) -->
+          <block type="http_post_ext"><value name="URL"><shadow type="text"><field name="TEXT">https://httpbin.org/post</field></shadow></value><value name="DATA"><shadow type="text"><field name="TEXT">hola</field></shadow></value></block>
+          <block type="wifi_multi"></block>
+          <block type="wifi_static_ip"></block>
+          <block type="wifi_hostname"></block>
         </category>
         <!-- Internet (static/bloques_internet.js) -->
         <category name="Telegram" colour="#2AA3DD">
@@ -5497,6 +5502,10 @@
           <block type="mqtt_message"><field name="PART">MSG</field></block>
           <block type="mqtt_message"><field name="PART">TOPIC</field></block>
           <block type="mqtt_connected"></block>
+        </category>
+        <category name="ThingSpeak" colour="#1E88E5">
+          <block type="ts_send"><value name="KEY"><shadow type="text"><field name="TEXT">TU_CLAVE_DE_ESCRITURA</field></shadow></value><value name="F1"><shadow type="math_number"><field name="NUM">25</field></shadow></value><value name="F2"><shadow type="math_number"><field name="NUM">60</field></shadow></value></block>
+          <block type="ts_read"><value name="CHANNEL"><shadow type="text"><field name="TEXT">123456</field></shadow></value><value name="KEY"><shadow type="text"><field name="TEXT"></field></shadow></value></block>
         </category>
         <category name="Panel web" colour="#00897B">
           <block type="web_panel_start"><value name="TITLE"><shadow type="text"><field name="TEXT">Mi panel</field></shadow></value><statement name="CONTROLS"><block type="web_ctrl_button"><field name="NAME">Encender</field><next><block type="web_ctrl_slider"><field name="NAME">Brillo</field><field name="MIN">0</field><field name="MAX">100</field><next><block type="web_ctrl_switch"><field name="NAME">Luz</field></block></next></block></next></block></statement></block>
