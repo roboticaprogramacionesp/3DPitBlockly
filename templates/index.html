@@ -2689,6 +2689,12 @@
         <block type="dict_keys"></block>
         <block type="dict_values"></block>
         <block type="dict_length"></block>
+        <!-- Extra (static/bloques_basicos.js) -->
+        <block type="dict_get_default"><value name="KEY"><shadow type="text"><field name="TEXT">nombre</field></shadow></value><value name="DEFAULT"><shadow type="text"><field name="TEXT">sin nombre</field></shadow></value></block>
+        <block type="dict_from_pairs"></block>
+        <block type="dict_update_ext"></block>
+        <block type="dict_clear_ext"></block>
+        <block type="dict_copy_ext"></block>
       </category>
 
       <!-- VARIABLES -->
@@ -2748,6 +2754,15 @@
         </block>
         <block type="color_rgb"></block>
         <block type="color_split"></block>
+        <!-- Extra (static/bloques_basicos.js) -->
+        <block type="color_hsv"><value name="H"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="S"><shadow type="math_number"><field name="NUM">100</field></shadow></value><value name="V"><shadow type="math_number"><field name="NUM">100</field></shadow></value></block>
+        <block type="color_random"></block>
+        <block type="color_mix"><value name="A"><shadow type="color_picker"><field name="COLOR">#FF0000</field></shadow></value><value name="B"><shadow type="color_picker"><field name="COLOR">#0000FF</field></shadow></value><value name="P"><shadow type="math_number"><field name="NUM">50</field></shadow></value></block>
+        <block type="color_brightness"><value name="COLOR"><shadow type="color_picker"><field name="COLOR">#FF8800</field></shadow></value><value name="P"><shadow type="math_number"><field name="NUM">50</field></shadow></value></block>
+        <block type="color_hsv_part"><value name="COLOR"><shadow type="color_picker"><field name="COLOR">#FF8800</field></shadow></value></block>
+        <block type="color_is"><value name="COLOR"><shadow type="color_picker"><field name="COLOR">#FF0000</field></shadow></value></block>
+        <block type="color_to_hex"><value name="COLOR"><shadow type="color_picker"><field name="COLOR">#FF8800</field></shadow></value></block>
+        <block type="color_from_hex"><value name="TEXT"><shadow type="text"><field name="TEXT">#FF8800</field></shadow></value></block>
       </category>
 
       <category name="Python" colour="120">
