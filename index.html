@@ -2451,6 +2451,16 @@
           </value>
         </block>
         <block type="math_map"></block>
+        <!-- Extra (static/bloques_basicos.js) -->
+        <block type="math_min_max"><value name="A"><shadow type="math_number"><field name="NUM">3</field></shadow></value><value name="B"><shadow type="math_number"><field name="NUM">7</field></shadow></value></block>
+        <block type="math_floor_div"><value name="A"><shadow type="math_number"><field name="NUM">7</field></shadow></value><value name="B"><shadow type="math_number"><field name="NUM">2</field></shadow></value></block>
+        <block type="math_round_dec"><field name="DEC">2</field><value name="NUM"><shadow type="math_number"><field name="NUM">3.14159</field></shadow></value></block>
+        <block type="math_random_between"><value name="A"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="B"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+        <block type="math_atan2"><value name="X"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+        <block type="math_deg_rad"><value name="NUM"><shadow type="math_number"><field name="NUM">180</field></shadow></value></block>
+        <block type="math_log_base"><value name="NUM"><shadow type="math_number"><field name="NUM">8</field></shadow></value><value name="BASE"><shadow type="math_number"><field name="NUM">2</field></shadow></value></block>
+        <block type="math_bitwise"><value name="A"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="B"><shadow type="math_number"><field name="NUM">3</field></shadow></value></block>
+        <block type="math_hex"></block>
       </category>
 
       <!-- TEXTOS -->
@@ -2518,7 +2528,17 @@
         </block>
         <block type="text_encode"></block>
         <block type="text_decode"></block>
-
+        <!-- Extra (static/bloques_basicos.js) -->
+        <block type="text_decimals"><field name="DEC">1</field><value name="NUM"><shadow type="math_number"><field name="NUM">23.456</field></shadow></value></block>
+        <block type="text_number_base"><value name="NUM"><shadow type="math_number"><field name="NUM">255</field></shadow></value></block>
+        <block type="text_special_char"></block>
+        <block type="text_compare_ext"><value name="A"><shadow type="text"><field name="TEXT">Hola mundo</field></shadow></value><value name="B"><shadow type="text"><field name="TEXT">hola</field></shadow></value></block>
+        <block type="text_replace"><value name="FROM"><shadow type="text"><field name="TEXT">a</field></shadow></value><value name="TO"><shadow type="text"><field name="TEXT">o</field></shadow></value><value name="TEXT"><shadow type="text"><field name="TEXT">banana</field></shadow></value></block>
+        <block type="text_count"><value name="SUB"><shadow type="text"><field name="TEXT">a</field></shadow></value><value name="TEXT"><shadow type="text"><field name="TEXT">banana</field></shadow></value></block>
+        <block type="text_reverse"><value name="TEXT"><shadow type="text"><field name="TEXT">robot</field></shadow></value></block>
+        <block type="text_char_code"><value name="TEXT"><shadow type="text"><field name="TEXT">A</field></shadow></value></block>
+        <block type="text_from_code"><value name="NUM"><shadow type="math_number"><field name="NUM">65</field></shadow></value></block>
+        <block type="text_comment"></block>
         <category name="JSON">
           <block type="json_create"></block>
           <block type="json_dumps"></block>
@@ -5631,6 +5651,7 @@
   <script src="static/display_image_blocks.js"></script>
   <script src="static/melody_blocks.js"></script>
   <script src="static/servo_blocks.js"></script>
+  <script src="static/bloques_basicos.js"></script>
 
   <script src="static/animation.js"></script>
 
