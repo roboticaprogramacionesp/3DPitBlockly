@@ -121,6 +121,52 @@
       args0: [{ type: "field_input", name: "TEXT", text: "explica aquí tu programa" }],
       previousStatement: null, nextStatement: null, colour: 160,
       tooltip: "Una nota para quien lea el programa. No hace nada al ejecutarse: en Python queda como comentario #."
+    },
+
+    /* ── Lógica ──────────────────────────────────────────────── */
+    {
+      type: "logic_is_null", message0: "¿%1 es nulo?",
+      args0: [{ type: "input_value", name: "VALUE" }],
+      inputsInline: true, output: "Boolean", colour: 210,
+      tooltip: "Verdadero si el valor es nulo (None en Python): todavía no tiene nada. Cero, falso o un texto vacío NO son nulos."
+    },
+
+    /* ── Listas ──────────────────────────────────────────────── */
+    {
+      type: "lists_extend_ext", message0: "a la lista %1 agregarle todo lo de %2",
+      args0: [{ type: "input_value", name: "LIST", check: "Array" }, { type: "input_value", name: "OTHER", check: "Array" }],
+      inputsInline: true, previousStatement: null, nextStatement: null, colour: 260,
+      tooltip: "Pega al final de la primera lista todos los elementos de la segunda."
+    },
+    {
+      type: "lists_clear_ext", message0: "vaciar la lista %1",
+      args0: [{ type: "input_value", name: "LIST", check: "Array" }],
+      inputsInline: true, previousStatement: null, nextStatement: null, colour: 260,
+      tooltip: "Quita todos los elementos: la lista queda vacía, pero sigue existiendo."
+    },
+    {
+      type: "lists_copy_ext", message0: "copia de la lista %1",
+      args0: [{ type: "input_value", name: "LIST", check: "Array" }],
+      inputsInline: true, output: "Array", colour: 260,
+      tooltip: "Una lista nueva con los mismos elementos. Si cambias la copia, la original no cambia."
+    },
+
+    /* ── Tiempo ──────────────────────────────────────────────── */
+    {
+      type: "time_wait_until", message0: "esperar %1 que %2",
+      args0: [lista("MODE", [["hasta", "UNTIL"], ["mientras", "WHILE"]]), { type: "input_value", name: "COND", check: "Boolean" }],
+      inputsInline: true, previousStatement: null, nextStatement: null, colour: 120,
+      tooltip: "Detiene el programa hasta que la condición se cumpla (o mientras se cumpla). Ejemplo: esperar hasta que se presione el botón."
+    },
+    {
+      type: "time_stopwatch_reset", message0: "⏱️ reiniciar cronómetro",
+      previousStatement: null, nextStatement: null, colour: 120,
+      tooltip: "Pone el cronómetro en cero. El cronómetro empieza a contar cuando arranca el programa."
+    },
+    {
+      type: "time_stopwatch_get", message0: "⏱️ segundos del cronómetro",
+      output: "Number", colour: 120,
+      tooltip: "Cuántos segundos (con decimales) han pasado desde que se reinició el cronómetro."
     }
   ]);
 
@@ -198,7 +244,39 @@
     PY["text_comment"] = function (b) {
       return "# " + comentario(b) + "\n";
     };
+    PY["logic_is_null"] = function (b) {
+      return ["(" + pv(b, "VALUE", "None") + ") is None", PY.ORDER_RELATIONAL];
+    };
+    PY["lists_extend_ext"] = function (b) {
+      return pv(b, "LIST", "[]") + ".extend(" + pv(b, "OTHER", "[]") + ")\n";
+    };
+    PY["lists_clear_ext"] = function (b) {
+      return pv(b, "LIST", "[]") + ".clear()\n";
+    };
+    PY["lists_copy_ext"] = function (b) {
+      return ["list(" + pv(b, "LIST", "[]") + ")", PY.ORDER_FUNCTION_CALL];
+    };
+    // "import time" con su propia clave: "import_time" ya la usa el bloque
+    // esperar para su "from time import sleep...", y no se debe pisar.
+    PY["time_wait_until"] = function (b) {
+      importa_time();
+      var c = PY.valueToCode(b, "COND", PY.ORDER_NONE) || "False";
+      var cabeza = b.getFieldValue("MODE") === "UNTIL" ? "while not (" + c + "):\n" : "while " + c + ":\n";
+      return cabeza + PY.INDENT + "time.sleep_ms(10)\n";
+    };
+    PY["time_stopwatch_reset"] = function () {
+      cronometro_py();
+      return "_cronometro[0] = time.ticks_ms()\n";
+    };
+    PY["time_stopwatch_get"] = function () {
+      cronometro_py();
+      return ["time.ticks_diff(time.ticks_ms(), _cronometro[0]) / 1000", PY.ORDER_MULTIPLICATIVE];
+    };
   }
+  function importa_time() { PY.definitions_["import_time_mod"] = "import time"; }
+  // Lista de un elemento: así reiniciar funciona también dentro de una
+  // función, sin necesitar "global".
+  function cronometro_py() { importa_time(); PY.definitions_["cronometro"] = "_cronometro = [time.ticks_ms()]"; }
 
   /* ── JavaScript (Juegos, ES5) ───────────────────────────────── */
   if (JS) {
@@ -268,6 +346,36 @@
     };
     JS["text_comment"] = function (b) {
       return "// " + comentario(b) + "\n";
+    };
+    JS["logic_is_null"] = function (b) {
+      return ["((" + jv(b, "VALUE", "null") + ") == null)", JS.ORDER_ATOMIC];
+    };
+    JS["lists_extend_ext"] = function (b) {
+      var f = JS.provideFunction_("extenderLista", [
+        "function " + JS.FUNCTION_NAME_PLACEHOLDER_ + "(a, b) {",
+        "  for (var i = 0; i < b.length; i++) a.push(b[i]);",
+        "}"]);
+      return f + "(" + jv(b, "LIST", "[]") + ", " + jv(b, "OTHER", "[]") + ");\n";
+    };
+    JS["lists_clear_ext"] = function (b) {
+      return jv(b, "LIST", "[]") + ".splice(0);\n";
+    };
+    JS["lists_copy_ext"] = function (b) {
+      return [jv(b, "LIST", "[]") + ".slice()", JS.ORDER_FUNCTION_CALL];
+    };
+    // sleep() es la espera del intérprete de los juegos (no congela la pantalla).
+    JS["time_wait_until"] = function (b) {
+      var c = JS.valueToCode(b, "COND", JS.ORDER_NONE) || "false";
+      var cond = b.getFieldValue("MODE") === "UNTIL" ? "!(" + c + ")" : c;
+      return "while (" + cond + ") {\n" + JS.INDENT + "sleep(10);\n}\n";
+    };
+    JS["time_stopwatch_reset"] = function () {
+      JS.definitions_["cronometro"] = "var _cronometro = [Date.now()];";
+      return "_cronometro[0] = Date.now();\n";
+    };
+    JS["time_stopwatch_get"] = function () {
+      JS.definitions_["cronometro"] = "var _cronometro = [Date.now()];";
+      return ["(Date.now() - _cronometro[0]) / 1000", JS.ORDER_DIVISION];
     };
   }
 })();
