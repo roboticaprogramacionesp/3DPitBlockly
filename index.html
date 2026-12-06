@@ -2822,6 +2822,11 @@
         <block type="create_folder"></block>
         <block type="delete_file"></block>
         <block type="listdir"> </block>
+        <!-- Memoria que no se borra (static/bloques_memoria_efectos.js) -->
+        <block type="mem_save"><value name="KEY"><shadow type="text"><field name="TEXT">record</field></shadow></value><value name="VALUE"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+        <block type="mem_get"><value name="KEY"><shadow type="text"><field name="TEXT">record</field></shadow></value><value name="DEFAULT"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+        <block type="mem_has"><value name="KEY"><shadow type="text"><field name="TEXT">record</field></shadow></value></block>
+        <block type="mem_delete"><value name="KEY"><shadow type="text"><field name="TEXT">record</field></shadow></value></block>
       </category>
 
       <!-- EXCEPCIONES -->
@@ -4496,6 +4501,9 @@
           <block type="neopixel_write">
             <field name="NAME">np</field>
           </block>
+          <!-- Efectos (static/bloques_memoria_efectos.js) -->
+          <block type="neo_effect_start"><value name="COLOR"><shadow type="color_picker"><field name="COLOR">#0000FF</field></shadow></value></block>
+          <block type="neo_effect_stop"></block>
 
           <category name="NeoPixel 5x5">
             <block type="neopixel_init_5x5">
@@ -5745,6 +5753,7 @@
   <script src="static/bloques_internet.js"></script>
   <script src="static/bloques_tareas.js"></script>
   <script src="static/bloques_sensores_extra.js"></script>
+  <script src="static/bloques_memoria_efectos.js"></script>
 
   <script src="static/animation.js"></script>
 
