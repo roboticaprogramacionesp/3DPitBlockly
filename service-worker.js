@@ -2,7 +2,7 @@
    Service Worker â€” 3DPit Blocks PWA
    ============================================================ */
 
-const CACHE_NAME = '3dpit-blocks-v145';
+const CACHE_NAME = '3dpit-blocks-v146';
 
 /* â”€â”€ INSTALL â”€â”€ */
 self.addEventListener('install', event => {

@@ -662,6 +662,14 @@ var SerialMonitor = (() => {
     blinkDot();
   }
 
+  /* ── info: mensaje de la app en azul (sin el ⚠ de warn) ───── */
+  function info(msg) {
+    if (!smTerm) initSmTerminal();
+    if (!smTerm) return;
+    smTerm.writeln(`\x1b[36m${msg}\x1b[0m`);
+    if (autoScroll) smTerm.scrollToBottom();
+  }
+
   /* ── fitTerminal ──────────────────────────────────────────── */
   function fitTerminal() {
     if (smFit && smTerm) smFit.fit();
@@ -794,6 +802,7 @@ var SerialMonitor = (() => {
     notifySending,
     notifyDone,
     warn,
+    info,
     fitTerminal,
     init: initDeps,
   };

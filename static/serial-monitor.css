@@ -647,3 +647,73 @@
 .sm-card-name { font-size: 11px; color: #8898d8; overflow-wrap: anywhere; }
 .sm-card-val { font-size: 26px; font-weight: 700; color: #ffffff; margin: 2px 0; }
 .sm-card-info { font-size: 10px; color: #6878c0; }
+
+/* ── Herramientas junto a las pestañas: filtro, .txt, reiniciar, info ── */
+.sm-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-bottom: 3px;
+}
+
+.sm-tools button {
+  background: transparent;
+  border: 1px solid #2a3560;
+  border-radius: 4px;
+  color: #8898d8;
+  font-size: 12px;
+  line-height: 1;
+  padding: 3px 5px;
+  cursor: pointer;
+}
+
+.sm-tools button:hover { background: #1e2a5a; }
+
+#smFilter {
+  width: 112px;
+  background: #1a1f3a;
+  color: #c8d8ff;
+  border: 1px solid #2a3560;
+  border-radius: 4px;
+  font: 11px 'Consolas', monospace;
+  padding: 2px 5px;
+}
+
+#smFilter:focus { outline: none; border-color: #3454d1; width: 140px; }
+
+/* Con filtro, en la pestaña Texto se ven solo los renglones que coinciden. */
+#smFilterPanel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #0a0c18;
+  padding: 6px 10px;
+  font: 12px 'Consolas', 'Courier New', monospace;
+  color: #c8d8ff;
+}
+
+#smFilterPanel[hidden],
+#serialMonitorModal[data-sm-tab="grafica"] #smFilterPanel,
+#serialMonitorModal[data-sm-tab="datos"] #smFilterPanel,
+#serialMonitorModal.sm-minimized #smFilterPanel {
+  display: none !important;
+}
+
+#serialMonitorModal.sm-filtrando #smTerminalWrapper { display: none !important; }
+
+.sm-filter-line { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+.sm-filter-empty { color: #6878c0; }
+
+/* Maximizada: ocupa casi toda la ventana. */
+#serialMonitorModal.sm-max {
+  left: 12px !important;
+  top: 12px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none;
+  max-height: none;
+  resize: none;
+}

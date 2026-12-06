@@ -43,7 +43,16 @@ var SerialPlotter = (() => {
     return res.length ? res : null;
   }
 
+  // Todos los renglones, para el filtro y «descargar .txt».
+  const registro = [];
+  const MAX_REGISTRO = 20000;
+  let filtro = "";
+
   function linea(texto) {
+    const hora = new Date().toLocaleTimeString();
+    registro.push([hora, String(texto)]);
+    if (registro.length > MAX_REGISTRO) registro.splice(0, registro.length - MAX_REGISTRO);
+    if (filtro && String(texto).toLowerCase().includes(filtro)) agregarFiltrado(hora, String(texto));
     const lista = pares(String(texto));
     if (!lista) return false;
     const ahora = performance.now() / 1000;
@@ -87,7 +96,17 @@ var SerialPlotter = (() => {
         <button type="button" class="sm-tab sm-tab-on" data-tab="texto">📝 Texto</button>
         <button type="button" class="sm-tab" data-tab="grafica">📈 Gráfica</button>
         <button type="button" class="sm-tab" data-tab="datos">🗂️ Datos</button>
+        <span class="sm-tools">
+          <input type="search" id="smFilter" placeholder="🔍 filtrar" title="Muestra solo los renglones que contienen este texto" spellcheck="false">
+          <button type="button" id="smDownloadTxt" title="Descargar todo lo que salió en el monitor (.txt)">💾</button>
+          <button type="button" id="smRestartMp" title="Reiniciar MicroPython (Ctrl+D): borra lo que estaba corriendo y vuelve a arrancar">🔄</button>
+          <button type="button" id="smBoardInfo" title="Información de la placa: modelo, versión de MicroPython, memoria y espacio libre">ℹ️</button>
+        </span>
       </div>`);
+    document.getElementById("smMinBtn").insertAdjacentHTML("beforebegin",
+      '<button class="sm-title-btn" id="smMaxBtn" title="Maximizar">⛶</button>');
+    document.getElementById("smTerminalWrapper").insertAdjacentHTML("afterend",
+      '<div id="smFilterPanel" hidden><div id="smFilterList"></div></div>');
     modal.insertAdjacentHTML("beforeend", `
       <div id="smPlotPanel" class="sm-panel">
         <div class="sm-plot-bar">
@@ -139,6 +158,21 @@ var SerialPlotter = (() => {
       if (!it) return;
       const s = series.get(it.dataset.serie);
       if (s) { s.visible = !s.visible; armarLeyenda(); pedirDibujo(); }
+    });
+    document.getElementById("smFilter").addEventListener("input", (e) => aplicarFiltro(e.target.value));
+    document.getElementById("smDownloadTxt").addEventListener("click", descargarTxt);
+    document.getElementById("smRestartMp").addEventListener("click", reiniciarMicroPython);
+    document.getElementById("smBoardInfo").addEventListener("click", infoPlaca);
+    // Al minimizar, primero se quita el maximizado (en captura: antes que serial-monitor.js).
+    document.getElementById("smMinBtn").addEventListener("click", () => {
+      document.getElementById("serialMonitorModal").classList.remove("sm-max");
+      document.getElementById("smMaxBtn").title = "Maximizar";
+    }, true);
+    document.getElementById("smMaxBtn").addEventListener("click", () => {
+      const m = document.getElementById("serialMonitorModal");
+      const max = m.classList.toggle("sm-max");
+      document.getElementById("smMaxBtn").title = max ? "Restaurar tamaño" : "Maximizar";
+      setTimeout(() => { if (window.SerialMonitor) SerialMonitor.fitTerminal(); pedirDibujo(); }, 60);
     });
     new ResizeObserver(() => pedirDibujo()).observe(document.getElementById("smPlotCanvasWrap"));
     setInterval(() => { if (pestana === "datos") dibujarDatos(); }, 1000);
@@ -305,6 +339,88 @@ var SerialPlotter = (() => {
     cont.querySelectorAll(".sm-card").forEach((card) => { if (!series.has(card.dataset.dato)) card.remove(); });
   }
 
+  /* ── Filtro, .txt, reiniciar e información de la placa ─────── */
+  function agregarFiltrado(hora, texto) {
+    const lista = document.getElementById("smFilterList");
+    if (!lista) return;
+    const d = document.createElement("div");
+    d.className = "sm-filter-line";
+    d.textContent = "[" + hora + "] " + texto;
+    lista.appendChild(d);
+    while (lista.childElementCount > 2000) lista.firstChild.remove();
+    document.getElementById("smFilterPanel").scrollTop = 1e9;
+  }
+
+  function aplicarFiltro(valor) {
+    filtro = String(valor || "").trim().toLowerCase();
+    const panel = document.getElementById("smFilterPanel"), lista = document.getElementById("smFilterList");
+    document.getElementById("serialMonitorModal").classList.toggle("sm-filtrando", !!filtro);
+    panel.hidden = !filtro;
+    lista.innerHTML = "";
+    if (!filtro) { if (window.SerialMonitor) setTimeout(() => SerialMonitor.fitTerminal(), 30); return; }
+    registro.filter(([, t]) => t.toLowerCase().includes(filtro)).slice(-2000).forEach(([h, t]) => agregarFiltrado(h, t));
+    if (!lista.childElementCount) lista.innerHTML = '<div class="sm-filter-empty">Ningún renglón contiene «' + filtro.replace(/[<&]/g, "") + "» todavía.</div>";
+  }
+
+  function descargarArchivo(texto, nombre, tipo) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+    a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function descargarTxt() {
+    if (!registro.length) { avisoMonitor("Todavía no ha llegado nada al monitor."); return; }
+    descargarArchivo(registro.map(([h, t]) => "[" + h + "] " + t).join("\r\n"), "monitor_serial.txt", "text/plain");
+  }
+
+  const conectado = () => typeof isConnected !== "undefined" && !!isConnected;
+  const ocupado = () => (typeof isSendingCode !== "undefined" && isSendingCode) ||
+    (typeof isFileOperationBusy !== "undefined" && isFileOperationBusy);
+  const avisoMonitor = (msg) => { if (window.SerialMonitor) SerialMonitor.warn(msg); };
+
+  async function reiniciarMicroPython() {
+    if (!conectado()) { avisoMonitor("Primero conecta la ESP32."); return; }
+    if (ocupado()) { avisoMonitor("Espera a que termine lo que se está enviando."); return; }
+    avisoMonitor("Reiniciando MicroPython (Ctrl+D)...");
+    await sendSerial("\x03");
+    await new Promise((r) => setTimeout(r, 120));
+    await sendSerial("\x04");
+  }
+
+  // Pregunta a la placa y muestra la respuesta en el monitor. Las marcas
+  // se arman con "+" para que el eco del comando no las contenga.
+  async function infoPlaca() {
+    if (!conectado()) { avisoMonitor("Primero conecta la ESP32."); return; }
+    if (ocupado()) { avisoMonitor("Espera a que termine lo que se está enviando."); return; }
+    const codigo =
+      "import os, gc, machine\r\n" +
+      "gc.collect()\r\n" +
+      "_u = os.uname()\r\n" +
+      "_s = os.statvfs('/')\r\n" +
+      "print('@@IN' + 'FO@@', _u.machine, '|', _u.release, '|', machine.freq() // 1000000, '|', gc.mem_free() // 1024, '|', _s[0] * _s[3] // 1024, '|', _s[0] * _s[2] // 1024, '@@F' + 'IN@@')\r\n";
+    let buf = "";
+    const oir = (c) => { buf += c; };
+    window.serialDataListeners.add(oir);
+    try {
+      await sendSerial("\x03"); await new Promise((r) => setTimeout(r, 120));
+      await sendSerial("\x05"); await new Promise((r) => setTimeout(r, 120));
+      await sendSerial(codigo);
+      await sendSerial("\x04");
+      const fin = Date.now() + 5000;
+      while (Date.now() < fin && !/@@INFO@@[^\n]*@@FIN@@/.test(buf)) await new Promise((r) => setTimeout(r, 50));
+      const m = /@@INFO@@([^\n]*)@@FIN@@/.exec(buf);
+      if (!m) { avisoMonitor("La placa no respondió. Revisa la conexión."); return; }
+      const [placa, version, mhz, libre, flashLibre, flashTotal] = m[1].split("|").map((x) => x.trim());
+      ["ℹ️ Placa: " + placa, "   MicroPython: " + version, "   Procesador: " + mhz + " MHz",
+       "   Memoria RAM libre: " + libre + " KB", "   Espacio libre para archivos: " + flashLibre + " KB de " + flashTotal + " KB"]
+        .forEach((t) => SerialMonitor.info(t));
+    } finally {
+      window.serialDataListeners.delete(oir);
+    }
+  }
+
   /* ── CSV ──────────────────────────────────────────────────── */
   function descargarCsv() {
     if (!filas.length) return;
@@ -312,11 +428,7 @@ var SerialPlotter = (() => {
     const txt = ["tiempo_s," + nombres.map((n) => '"' + n.replace(/"/g, '""') + '"').join(",")]
       .concat(filas.map(([t, f]) => t.toFixed(3) + "," + nombres.map((n) => (n in f ? f[n] : "")).join(",")))
       .join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv" }));
-    a.download = "datos_monitor_serial.csv";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    descargarArchivo(txt, "datos_monitor_serial.csv", "text/csv");
   }
 
   // El monitor se crea en DOMContentLoaded: se espera a que exista.
