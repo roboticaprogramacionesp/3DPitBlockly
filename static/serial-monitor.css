@@ -485,3 +485,165 @@
   transition: width .15s ease;
   pointer-events: none;
 }
+/* ════════════════════════════════════════════════════════════
+   PESTAÑAS Texto / Gráfica / Datos (static/serial-plotter.js)
+════════════════════════════════════════════════════════════ */
+#smTabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background: #0e1120;
+  border-bottom: 1px solid #1e2a5a;
+  flex-shrink: 0;
+}
+
+.sm-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  color: #6878c0;
+  font: 11px 'Consolas', 'Courier New', monospace;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.sm-tab:hover { color: #a0b8ff; }
+
+.sm-tab.sm-tab-on {
+  background: #12152a;
+  border-color: #1e2a5a;
+  color: #c8d8ff;
+}
+
+.sm-panel {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  background: #0a0c18;
+}
+
+#serialMonitorModal[data-sm-tab="grafica"] #smPlotPanel,
+#serialMonitorModal[data-sm-tab="datos"] #smDataPanel {
+  display: flex;
+}
+
+/* En Gráfica y Datos se esconde todo lo de la pestaña Texto. */
+#serialMonitorModal[data-sm-tab="grafica"] #smToolbar,
+#serialMonitorModal[data-sm-tab="grafica"] #smSizeBar,
+#serialMonitorModal[data-sm-tab="grafica"] #smNameFile,
+#serialMonitorModal[data-sm-tab="grafica"] #smTerminalWrapper,
+#serialMonitorModal[data-sm-tab="grafica"] #smInputBar,
+#serialMonitorModal[data-sm-tab="datos"] #smToolbar,
+#serialMonitorModal[data-sm-tab="datos"] #smSizeBar,
+#serialMonitorModal[data-sm-tab="datos"] #smNameFile,
+#serialMonitorModal[data-sm-tab="datos"] #smTerminalWrapper,
+#serialMonitorModal[data-sm-tab="datos"] #smInputBar {
+  display: none !important;
+}
+
+#serialMonitorModal.sm-minimized #smTabs,
+#serialMonitorModal.sm-minimized .sm-panel {
+  display: none !important;
+}
+
+.sm-plot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: #0e1120;
+  border-bottom: 1px solid #1e2a5a;
+  flex-shrink: 0;
+}
+
+.sm-plot-bar button {
+  background: transparent;
+  border: 1px solid #2a3560;
+  border-radius: 4px;
+  color: #8898d8;
+  font: 11px 'Consolas', 'Courier New', monospace;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.sm-plot-bar button:hover { background: #1e2a5a; color: #c8d8ff; }
+
+#smPlotClear { margin-left: auto; }
+
+#smPlotYBox { font-size: 10px; color: #6878c0; }
+
+#smPlotYBox input {
+  width: 54px;
+  background: #1a1f3a;
+  color: #c8d8ff;
+  border: 1px solid #2a3560;
+  border-radius: 4px;
+  font: 11px 'Consolas', monospace;
+  padding: 1px 4px;
+}
+
+#smPlotCanvasWrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+#smPlotCanvas { display: block; }
+
+#smPlotLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 5px 10px;
+  border-top: 1px solid #1e2a5a;
+  font-size: 11px;
+  color: #c8d8ff;
+  flex-shrink: 0;
+  max-height: 64px;
+  overflow-y: auto;
+}
+
+.sm-legend-item { cursor: pointer; white-space: nowrap; user-select: none; }
+.sm-legend-item.sm-legend-off { opacity: .4; text-decoration: line-through; }
+.sm-legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.sm-legend-val { color: #8898d8; }
+
+.sm-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6878c0;
+  pointer-events: none;
+}
+
+.sm-empty[hidden] { display: none; }
+
+#smDataPanel { position: relative; overflow-y: auto; }
+
+#smDataCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 10px;
+}
+
+.sm-card {
+  background: #12152a;
+  border: 1px solid #1e2a5a;
+  border-top: 3px solid #3454d1;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.sm-card-name { font-size: 11px; color: #8898d8; overflow-wrap: anywhere; }
+.sm-card-val { font-size: 26px; font-weight: 700; color: #ffffff; margin: 2px 0; }
+.sm-card-info { font-size: 10px; color: #6878c0; }

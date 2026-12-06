@@ -617,6 +617,9 @@ var SerialMonitor = (() => {
       // Línea vacía
       if (!trimmed) continue;
 
+      // Renglones nombre=valor → pestañas Gráfica y Datos (serial-plotter.js).
+      if (window.SerialPlotter) SerialPlotter.linea(trimmed);
+
       const colored = colorizeErrors(line);
       const output = now ? `\x1b[2m[${now}]\x1b[0m ${colored}` : colored;
       smTerm.writeln(output);

@@ -117,6 +117,12 @@
       tooltip: "La letra que corresponde a un código: 65 → \"A\"."
     },
     {
+      type: "serial_plot", message0: "📈 graficar %1 = %2",
+      args0: [{ type: "field_input", name: "NAME", text: "temperatura" }, num("VALUE")],
+      inputsInline: true, previousStatement: null, nextStatement: null, colour: 160,
+      tooltip: "Manda el valor al Monitor Serial como «nombre=valor». En sus pestañas 📈 Gráfica y 🗂️ Datos se ve en vivo. Usa un nombre distinto para cada dato."
+    },
+    {
       type: "text_comment", message0: "💬 nota: %1",
       args0: [{ type: "field_input", name: "TEXT", text: "explica aquí tu programa" }],
       previousStatement: null, nextStatement: null, colour: 160,
@@ -268,6 +274,20 @@
   // Literal de cada carácter: se escribe igual en Python y en JavaScript.
   var CAR = { LF: "'\\n'", TAB: "'\\t'", DQ: "'\"'", SQ: "\"'\"", BS: "'\\\\'" };
   var BITS = { LSHIFT: "<<", RSHIFT: ">>", AND: "&", OR: "|", XOR: "^" };
+
+  // Nombre de la serie para graficar: sin acentos ni símbolos (el Monitor
+  // Serial descarta los caracteres con acento que llegan por el puerto).
+  function nombreSerie(v) {
+    var t = String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^A-Za-z0-9_ ]/g, "_").replace(/^[^A-Za-z_]+/, "").replace(/[_ ]+$/, "").slice(0, 30);
+    return t || "dato";
+  }
+  Blockly.Blocks["serial_plot"].init = (function (initOriginal) {
+    return function () {
+      initOriginal.call(this);
+      this.getField("NAME").setValidator(nombreSerie);
+    };
+  })(Blockly.Blocks["serial_plot"].init);
   function comentario(b) { return String(b.getFieldValue("TEXT") || "").replace(/[\r\n]+/g, " "); }
 
   /* ── Python (MicroPython) ───────────────────────────────────── */
@@ -327,6 +347,9 @@
     };
     PY["text_comment"] = function (b) {
       return "# " + comentario(b) + "\n";
+    };
+    PY["serial_plot"] = function (b) {
+      return "print('" + nombreSerie(b.getFieldValue("NAME")) + "=' + str(" + pv(b, "VALUE", "0") + "))\n";
     };
     PY["logic_is_null"] = function (b) {
       return ["(" + pv(b, "VALUE", "None") + ") is None", PY.ORDER_RELATIONAL];
@@ -430,6 +453,10 @@
     };
     JS["text_comment"] = function (b) {
       return "// " + comentario(b) + "\n";
+    };
+    // En los juegos no hay puerto serial: el bloque no hace nada.
+    JS["serial_plot"] = function () {
+      return "";
     };
     JS["logic_is_null"] = function (b) {
       return ["((" + jv(b, "VALUE", "null") + ") == null)", JS.ORDER_ATOMIC];
