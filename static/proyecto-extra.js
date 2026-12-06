@@ -150,75 +150,186 @@
     return typeof sendViaPasteMode === "function" && await sendViaPasteMode(codigo);
   }
 
+  /* ── Varios proyectos en la placa: carpeta proyectos/ ─────────
+     (el proyecto_3dpit.xml de la versión anterior también se lista) */
+  const CARPETA = "proyectos";
+  const CLAVE_NOMBRE = "3dpit_proyecto_placa";
+
+  function nombreSeguro(t) {
+    return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\.xml$/i, "").replace(/\s+/g, "_").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "proyecto";
+  }
+  function nombreSugerido() {
+    try {
+      const ultimo = localStorage.getItem(CLAVE_NOMBRE) || localStorage.getItem("3dpit_last_saved_path") || "";
+      if (ultimo) return nombreSeguro(ultimo.split(/[\\/]/).pop());
+    } catch (_) { }
+    return "mi_proyecto";
+  }
+  const textoSeguro = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Diálogo con el mismo estilo que los de la app (modal-overlay / modal-box).
+  function dialogo(titulo, cuerpoHtml, botones, alAbrir) {
+    return new Promise((resolver) => {
+      const fondo = document.createElement("div");
+      fondo.className = "modal-overlay";
+      fondo.style.display = "flex";
+      fondo.innerHTML = '<div class="modal-box" style="width:380px">' +
+        '<div class="modal-title"></div><div class="modal-message"></div><div class="modal-buttons"></div></div>';
+      fondo.querySelector(".modal-title").textContent = titulo;
+      fondo.querySelector(".modal-message").innerHTML = cuerpoHtml;
+      const cerrar = (v) => { fondo.remove(); resolver(v); };
+      botones.forEach(([texto, clase, valor]) => {
+        const b = document.createElement("button");
+        b.className = clase; b.textContent = texto;
+        b.onclick = () => cerrar(typeof valor === "function" ? valor(fondo) : valor);
+        fondo.querySelector(".modal-buttons").appendChild(b);
+      });
+      fondo.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(null); });
+      document.body.appendChild(fondo);
+      if (alAbrir) alAbrir(fondo, cerrar);
+    });
+  }
+
+  // Corre código en la placa (raw REPL: sin eco) y devuelve lo que imprimió.
+  async function preguntarPlaca(codigo) {
+    let buf = "";
+    const oir = (c) => { buf += c; };
+    window.serialDataListeners.add(oir);
+    try {
+      const ok = await enviar(codigo);
+      await espera(150);
+      return ok ? buf : null;
+    } finally {
+      window.serialDataListeners.delete(oir);
+    }
+  }
+
+  async function listaProyectos() {
+    const r = await preguntarPlaca(
+      "import os, json\n" +
+      "_l = []\n" +
+      "try:\n" +
+      "  for _n in os.listdir('" + CARPETA + "'):\n" +
+      "    if _n.endswith('.xml'):\n" +
+      "      _l.append(['" + CARPETA + "/' + _n, os.stat('" + CARPETA + "/' + _n)[6]])\n" +
+      "except OSError:\n" +
+      "  pass\n" +
+      "try:\n" +
+      "  _l.append(['" + ARCHIVO_PLACA + "', os.stat('" + ARCHIVO_PLACA + "')[6]])\n" +
+      "except OSError:\n" +
+      "  pass\n" +
+      "print('@@LIS' + 'TA@@' + json.dumps(_l) + '@@F' + 'IN@@')\n");
+    const m = r && /@@LISTA@@(.*?)@@FIN@@/.exec(r);
+    if (!m) return null;
+    try { return JSON.parse(m[1]); } catch (_) { return null; }
+  }
+
   async function guardarEnPlaca() {
     if (!hayBloques()) { avisar("⚠ No hay bloques para guardar."); return; }
     if (!placaLista()) return;
-    const xml = xmlDelProyecto();
-    // En pedazos: la placa no tiene que tener todo el proyecto en memoria de una vez.
-    // Se parte por caracteres completos (Array.from) para no cortar un emoji a la mitad.
-    const PEDAZO = 2000, letras = Array.from(xml), partes = [];
-    for (let i = 0; i < letras.length; i += PEDAZO) partes.push(letras.slice(i, i + PEDAZO).join(""));
+    const nombre = await dialogo("📟 Guardar en la ESP32",
+      'Nombre del proyecto (letras, números, _ y -):<br><input id="pxNombre" style="width:100%;margin-top:8px;padding:6px;box-sizing:border-box">',
+      [["Cancelar", "btn-cancel", null], ["Guardar", "btn-accept", (f) => nombreSeguro(f.querySelector("#pxNombre").value)]],
+      (f, cerrar) => {
+        const input = f.querySelector("#pxNombre");
+        input.value = nombreSugerido(); input.focus(); input.select();
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") cerrar(nombreSeguro(input.value)); });
+      });
+    if (!nombre) return;
+    const ruta = CARPETA + "/" + nombre + ".xml";
     isFileOperationBusy = true;
     try {
-      avisar("📟 Guardando el proyecto en la ESP32 (" + partes.length + " partes)...");
+      const lista = await listaProyectos();
+      if (lista && lista.some(([r]) => r === ruta)) {
+        const si = await dialogo("Ya existe", "En la ESP32 ya hay un proyecto llamado <b>" + textoSeguro(nombre) + "</b>. ¿Lo reemplazo?",
+          [["Cancelar", "btn-cancel", false], ["Reemplazar", "btn-accept", true]]);
+        if (!si) return;
+      }
+      const xml = xmlDelProyecto();
+      // En pedazos: la placa no tiene que tener todo el proyecto en memoria de una vez.
+      // Se parte por caracteres completos (Array.from) para no cortar un emoji a la mitad.
+      const PEDAZO = 2000, letras = Array.from(xml), partes = [];
+      for (let i = 0; i < letras.length; i += PEDAZO) partes.push(letras.slice(i, i + PEDAZO).join(""));
+      avisar("📟 Guardando «" + nombre + "» en la ESP32 (" + partes.length + " partes)...");
       for (let k = 0; k < partes.length; k++) {
         const ok = await enviar(
-          "_f = open('" + ARCHIVO_PLACA + "', '" + (k ? "a" : "w") + "')\n" +
+          (k ? "" : "import os\ntry:\n  os.mkdir('" + CARPETA + "')\nexcept OSError:\n  pass\n") +
+          "_f = open('" + ruta + "', '" + (k ? "a" : "w") + "')\n" +
           "_f.write(" + literalPy(partes[k]) + ")\n" +
           "_f.close()\n" +
           "del _f\n");
         if (!ok) { avisar("⚠ No se pudo guardar el proyecto en la ESP32. Intenta otra vez."); return; }
       }
-      avisar("✔ Proyecto guardado en la ESP32 (" + ARCHIVO_PLACA + "). Ábrelo desde Archivo › Abrir de la ESP32.");
+      try { localStorage.setItem(CLAVE_NOMBRE, nombre); } catch (_) { }
+      avisar("✔ «" + nombre + "» guardado en la ESP32. Ábrelo desde Archivo › Abrir de la ESP32.");
     } finally {
       isFileOperationBusy = false;
     }
   }
 
-  async function abrirDePlaca() {
-    if (!placaLista()) return;
+  async function leerProyecto(ruta) {
     // Base64 en renglones: llega intacto (con acentos) y sin pedirle mucha memoria a la placa.
-    // Las marcas se arman con "+" para que el eco del comando no las contenga.
-    const codigo =
+    const r = await preguntarPlaca(
       "import binascii as _b\n" +
-      "try:\n" +
-      " _f = open('" + ARCHIVO_PLACA + "', 'rb')\n" +
-      "except OSError:\n" +
-      " _f = None\n" +
-      " print('@@NO' + 'HAY@@')\n" +
-      "if _f:\n" +
-      " print('@@3D' + 'PIT@@')\n" +
-      " while True:\n" +
+      "_f = open('" + ruta + "', 'rb')\n" +
+      "print('@@3D' + 'PIT@@')\n" +
+      "while True:\n" +
       "  _d = _f.read(1500)\n" +
       "  if not _d:\n" +
-      "   break\n" +
+      "    break\n" +
       "  print(_b.b2a_base64(_d).decode().strip())\n" +
-      " _f.close()\n" +
-      " print('@@F' + 'IN@@')\n";
-    let buf = "";
-    const oir = (chunk) => { buf += chunk; };
-    window.serialDataListeners.add(oir);
+      "_f.close()\n" +
+      "print('@@F' + 'IN@@')\n");
+    if (!r || !r.includes("@@FIN@@")) return null;
+    // Cada renglón trae su propio relleno "=": se decodifica renglón por renglón.
+    const renglones = r.slice(r.indexOf("@@3DPIT@@") + 9, r.indexOf("@@FIN@@"))
+      .split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[A-Za-z0-9+/=]+$/.test(l));
+    const bytes = [];
+    for (const l of renglones) bytes.push(...deBase64(l));
+    return new TextDecoder().decode(new Uint8Array(bytes));
+  }
+
+  async function abrirDePlaca() {
+    if (!placaLista()) return;
     isFileOperationBusy = true;
     try {
-      avisar("📟 Leyendo el proyecto de la ESP32...");
-      await sendSerial("\x03"); await espera(120);
-      await sendSerial("\x05"); await espera(120);
-      await sendSerial(codigo.replace(/\n/g, "\r\n"));
-      await sendSerial("\x04");
-      const fin = Date.now() + 30000;
-      while (Date.now() < fin && !buf.includes("@@FIN@@") && !buf.includes("@@NOHAY@@")) await espera(50);
-      if (buf.includes("@@NOHAY@@")) { avisar("⚠ Esta ESP32 no tiene un proyecto guardado. Usa Archivo › Guardar en la ESP32."); return; }
-      if (!buf.includes("@@FIN@@")) { avisar("⚠ La ESP32 no respondió. Revisa la conexión e intenta otra vez."); return; }
-      // Cada renglón trae su propio relleno "=": se decodifica renglón por renglón.
-      const renglones = buf.slice(buf.indexOf("@@3DPIT@@") + 9, buf.indexOf("@@FIN@@"))
-        .split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[A-Za-z0-9+/=]+$/.test(l));
-      const bytes = [];
-      for (const l of renglones) bytes.push(...deBase64(l));
-      const xml = new TextDecoder().decode(new Uint8Array(bytes));
-      if (!xml.trim()) { avisar("⚠ El proyecto guardado en la ESP32 está vacío."); return; }
-      await _loadXmlTextIntoWorkspace(xml, "ESP32 (" + ARCHIVO_PLACA + ")");
+      avisar("📟 Buscando proyectos en la ESP32...");
+      const lista = await listaProyectos();
+      if (!lista) { avisar("⚠ La ESP32 no respondió. Revisa la conexión e intenta otra vez."); return; }
+      if (!lista.length) { avisar("⚠ Esta ESP32 no tiene proyectos guardados. Usa Archivo › Guardar en la ESP32."); return; }
+      const filas = lista.map(([ruta, bytes], i) => {
+        const nombre = ruta.replace(CARPETA + "/", "").replace(/\.xml$/, "");
+        return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #2a3560">' +
+          '<span style="flex:1;overflow-wrap:anywhere">📄 ' + textoSeguro(nombre) + ' <small style="opacity:.6">(' + Math.max(1, Math.round(bytes / 1024)) + ' KB)</small></span>' +
+          '<button class="btn-accept" data-abrir="' + i + '">Abrir</button>' +
+          '<button class="btn-cancel" data-borrar="' + i + '" title="Borrar de la ESP32">🗑</button></div>';
+      }).join("");
+      const eleccion = await dialogo("📟 Proyectos en la ESP32",
+        '<div style="max-height:50vh;overflow-y:auto;text-align:left">' + filas + "</div>",
+        [["Cerrar", "btn-cancel", null]],
+        (f, cerrar) => f.querySelectorAll("[data-abrir],[data-borrar]").forEach((b) => {
+          b.onclick = () => cerrar(b.dataset.abrir != null ? { abrir: lista[+b.dataset.abrir][0] } : { borrar: lista[+b.dataset.borrar][0] });
+        }));
+      if (!eleccion) return;
+      if (eleccion.borrar) {
+        const nombre = eleccion.borrar.replace(CARPETA + "/", "");
+        const si = await dialogo("Borrar", "¿Borro <b>" + textoSeguro(nombre) + "</b> de la ESP32? No se puede deshacer.",
+          [["Cancelar", "btn-cancel", false], ["Borrar", "btn-accept", true]]);
+        if (si) {
+          await preguntarPlaca("import os\nos.remove('" + eleccion.borrar + "')\n");
+          avisar("🗑 «" + nombre + "» se borró de la ESP32.");
+        }
+        return;
+      }
+      avisar("📟 Abriendo «" + eleccion.abrir + "»...");
+      const xml = await leerProyecto(eleccion.abrir);
+      if (xml === null) { avisar("⚠ La ESP32 no respondió. Revisa la conexión e intenta otra vez."); return; }
+      if (!xml.trim()) { avisar("⚠ Ese proyecto está vacío."); return; }
+      const nombre = eleccion.abrir.replace(CARPETA + "/", "").replace(/\.xml$/, "");
+      try { localStorage.setItem(CLAVE_NOMBRE, nombre); } catch (_) { }
+      await _loadXmlTextIntoWorkspace(xml, "ESP32 (" + nombre + ")");
     } finally {
-      window.serialDataListeners.delete(oir);
       isFileOperationBusy = false;
     }
   }
@@ -231,8 +342,8 @@
       <a id="btnSavePng" title="Una imagen de tus bloques que trae el proyecto adentro: compártela y ábrela aquí">🖼️ Guardar como imagen (.png)</a>
       <a id="btnLoadPng" title="Abre una imagen guardada con «Guardar como imagen» (también puedes arrastrarla a los bloques)">🖼️ Abrir imagen (.png)</a>
       <input type="file" id="loadPng" accept=".png,image/png" style="display:none" />
-      <a id="btnSaveBoard" title="Guarda los bloques dentro de la ESP32 para abrirlos en otra computadora">📟 Guardar en la ESP32</a>
-      <a id="btnLoadBoard" title="Abre los bloques que se guardaron dentro de la ESP32 conectada">📟 Abrir de la ESP32</a>`);
+      <a id="btnSaveBoard" title="Guarda los bloques dentro de la ESP32, con un nombre, para abrirlos en otra computadora (caben varios)">📟 Guardar en la ESP32</a>
+      <a id="btnLoadBoard" title="Muestra los proyectos guardados en la ESP32 conectada para abrir o borrar">📟 Abrir de la ESP32</a>`);
     const clic = (id, fn) => document.getElementById(id).addEventListener("click", (e) => { e.preventDefault(); fn(); });
     clic("btnSavePng", guardarPng);
     clic("btnLoadPng", () => document.getElementById("loadPng").click());
