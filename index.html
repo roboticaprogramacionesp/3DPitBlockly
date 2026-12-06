@@ -5479,6 +5479,15 @@
           <block type="mqtt_message"><field name="PART">TOPIC</field></block>
           <block type="mqtt_connected"></block>
         </category>
+        <category name="Panel web" colour="#00897B">
+          <block type="web_panel_start"><value name="TITLE"><shadow type="text"><field name="TEXT">Mi panel</field></shadow></value><statement name="CONTROLS"><block type="web_ctrl_button"><field name="NAME">Encender</field><next><block type="web_ctrl_slider"><field name="NAME">Brillo</field><field name="MIN">0</field><field name="MAX">100</field><next><block type="web_ctrl_switch"><field name="NAME">Luz</field></block></next></block></next></block></statement></block>
+          <block type="web_ctrl_button"></block>
+          <block type="web_ctrl_slider"></block>
+          <block type="web_ctrl_switch"></block>
+          <block type="web_show"><value name="VALUE"><shadow type="math_number"><field name="NUM">25</field></shadow></value></block>
+          <block type="web_value"></block>
+          <block type="web_pressed"></block>
+        </category>
 
         <category name="Socket">
           <block type="socket_create"></block>
@@ -5754,6 +5763,7 @@
   <script src="static/bloques_tareas.js"></script>
   <script src="static/bloques_sensores_extra.js"></script>
   <script src="static/bloques_memoria_efectos.js"></script>
+  <script src="static/bloques_panel_web.js"></script>
 
   <script src="static/animation.js"></script>
 
