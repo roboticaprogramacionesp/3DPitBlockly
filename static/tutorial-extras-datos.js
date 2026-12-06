@@ -1009,6 +1009,72 @@ var TUTORIAL_EXTRAS = {
     ]
   },
 
+  /* ── Nuevos: gráfica, Telegram, panel web y teclado BLE ───────── */
+  grafica_sensor: {
+    n: 1, t: 15, con: "grafica",
+    dato: "Los monitores de ritmo cardiaco de los hospitales hacen justo esto: un sensor manda números muchas veces por segundo y una pantalla los dibuja como una línea.",
+    exp: "El potenciómetro reparte el voltaje: en su pata del centro hay entre 0 y 3.3 V según cómo lo gires. El ADC del ESP32 lo convierte en un número y el bloque <em>📈 graficar</em> lo imprime como <b>perilla=512</b>. El Monitor Serial reconoce los renglones <b>nombre=valor</b> y los dibuja en la pestaña Gráfica, una línea por cada nombre.",
+    usos: ["Ver cómo cambia la temperatura de un salón durante el día", "Monitores de ritmo cardiaco", "Revisar que un sensor mida bien antes de usarlo en un robot"],
+    retos: [
+      ["Agrega un segundo 📈 graficar con el nombre <b>mitad</b> que grafique la lectura entre 2.", "Usa el bloque de división de Matemáticas en el hueco del valor."],
+      ["Grafica la perilla en <b>porcentaje</b> (de 0 a 100).", "Usa el bloque <em>mapear</em> de Matemáticas: de 0–1023 a 0–100."],
+      ["Grafica otro sensor (temperatura, luz o distancia) al mismo tiempo que la perilla.", "Cada dato con su propio nombre aparece como otra línea de color."]
+    ],
+    quiz: [
+      ["¿Qué formato reconoce el Monitor Serial para graficar?", ["nombre=valor", "valor; nombre", "#valor"], 0, "Cada renglón como <b>perilla=512</b> se vuelve un punto de la línea <b>perilla</b>."],
+      ["¿Para qué sirve el esperar de 100 milisegundos?", ["Para apagar la perilla", "Para tomar unas 10 lecturas por segundo", "Para que el LED parpadee"], 1, "Sin pausa se mandarían miles de lecturas por segundo; 10 por segundo bastan para ver la gráfica."],
+      ["Si quieres abrir los datos en Excel, ¿qué usas?", ["La pestaña Datos", "El botón Limpiar", "El botón 💾 CSV de la pestaña Gráfica"], 2, "El CSV guarda el tiempo y cada valor en columnas que Excel entiende."]
+    ]
+  },
+  telegram_led: {
+    n: 2, t: 30, con: "telegram",
+    dato: "En Telegram cualquiera puede crear bots gratis, y hay millones: muchas personas los usan para controlar su casa o recibir avisos de sensores.",
+    exp: "La ESP32 se conecta a internet por WiFi y cada segundo le pregunta a Telegram si hay mensajes nuevos (eso se llama <b>consultar</b>). Si llegó uno, compara el texto: con <b>/encender</b> pone el pin 2 en 1 y contesta con <em>enviar</em>, usando el número de chat de quien escribió. El <b>token</b> es la contraseña de tu bot: con él, la ESP32 actúa como el bot.",
+    usos: ["Prender luces o un ventilador desde fuera de casa", "Recibir un aviso cuando un sensor detecta algo (puerta abierta, agua, humo)", "Preguntarle a la ESP32 la temperatura de un cuarto"],
+    retos: [
+      ["Agrega el comando <b>/estado</b> que conteste si el LED está encendido o apagado.", "Usa una variable que cambie a 1 o a 0 al encender o apagar."],
+      ["Haz que el bot salude por su nombre a quien le escribe.", "Usa <em>nombre de quien escribió</em> con <em>crear texto con</em>."],
+      ["Agrega un sensor y el comando <b>/temperatura</b> que conteste con la lectura.", "Por ejemplo con el DHT11 o el SHT3x."]
+    ],
+    quiz: [
+      ["¿Quién te da el token de tu bot?", ["La ESP32", "@BotFather", "El router"], 1, "En Telegram, @BotFather crea los bots y entrega su token."],
+      ["¿Por qué hay un esperar de 1 segundo en el ciclo?", ["Para no preguntarle a Telegram miles de veces por segundo", "Para que el LED brille más", "Porque Telegram solo funciona de noche"], 0, "Revisar una vez por segundo es rápido para nosotros y no satura la red."],
+      ["¿Para qué sirve el chat del mensaje al enviar?", ["Para borrar el mensaje", "Para cambiar el token", "Para contestarle a la persona que escribió"], 2, "Cada conversación tiene un número; enviar a ese número contesta en esa conversación."]
+    ]
+  },
+  panel_web_led: {
+    n: 2, t: 30, con: "panel_web",
+    dato: "Muchos aparatos de casa, como impresoras, routers y cámaras, traen una página web interna como esta para configurarlos desde el navegador.",
+    exp: "La ESP32 funciona como un <b>servidor web</b> (con la librería microdot). Cuando el celular abre su dirección, recibe una página; al tocar el interruptor, la página le manda a la ESP32 el nuevo valor. Mientras tanto, la <b>tarea</b> revisa cada 0.2 segundos el valor de <b>Luz</b> y prende o apaga el LED. El servidor y la tarea trabajan al mismo tiempo gracias a <b>asyncio</b>.",
+    usos: ["Controlar luces y motores desde el celular sin internet", "Tableros para ver los sensores de un invernadero o una estación del clima", "Configurar aparatos que no tienen pantalla"],
+    retos: [
+      ["Usa el <b>deslizador Brillo</b> para cambiar la intensidad de un LED.", "Usa un LED con PWM y pon el valor del control en su ciclo de trabajo."],
+      ["Muestra en el panel cuántas veces se ha tocado el botón <b>Encender</b>.", "Usa una variable que sume 1 cuando <em>¿se presionó el botón?</em> sea verdadero."],
+      ["Muestra la lectura de un sensor y mira cómo se dibuja su mini gráfica.", "Pon el número directo en <em>mostrar en el panel</em>, dentro de la tarea."]
+    ],
+    quiz: [
+      ["¿Qué necesita el celular para abrir el panel?", ["Datos móviles", "Estar en la misma red WiFi que la ESP32", "Una app especial"], 1, "La página la sirve la ESP32 en tu red: no hace falta internet ni instalar nada."],
+      ["¿Dónde va lo que se repite, como revisar el interruptor?", ["En una 🧵 tarea", "En un repetir siempre del programa principal", "En el título del panel"], 0, "El servidor arranca cuando termina el programa principal; un ciclo infinito ahí no lo dejaría arrancar."],
+      ["¿Qué hace el bloque no?", ["Apaga el WiFi", "Borra el panel", "Cambia verdadero por falso y falso por verdadero"], 2, "Así el segundo si se cumple cuando el interruptor está apagado."]
+    ]
+  },
+  ble_teclado_mouse: {
+    n: 2, t: 20, con: "ble_hid",
+    dato: "Los teclados y mouse Bluetooth usan el mismo idioma (HID) que los de cable USB; por eso funcionan en Windows, Mac, Android y iPhone sin instalar nada.",
+    exp: "La ESP32 anuncia por Bluetooth LE que es un teclado. Al emparejarla, la computadora lee su <b>mapa de reportes</b>: la descripción de qué datos manda (teclas y movimientos del mouse). Después, <em>escribir</em> convierte cada letra en el código de su tecla y lo envía como si alguien la presionara y la soltara. Por eso hay que elegir la distribución del teclado de la computadora: la misma tecla escribe símbolos distintos en el teclado de México y en el de EUA.",
+    usos: ["Controles para pasar diapositivas", "Botones grandes para personas con discapacidad motriz", "Atajos de teclado con un solo botón (copiar, pegar, silenciar)"],
+    retos: [
+      ["Agrega un botón físico: cada vez que lo presiones, escribe tu nombre.", "Pon el escribir dentro de un si que revise el botón, en un ciclo."],
+      ["Haz un control de diapositivas: un botón presiona la flecha → y otro la flecha ←.", "Usa presionar tecla con las flechas."],
+      ["Usa un potenciómetro para mover el mouse a la izquierda o a la derecha.", "Mapea la lectura a un número entre -10 y 10 y úsalo como x."]
+    ],
+    quiz: [
+      ["¿Qué hace el programa mientras la computadora no se empareja?", ["Escribe sin parar", "Espera en «esperar hasta que ¿ya está conectado?»", "Apaga la ESP32"], 1, "Así no se pierde el saludo antes de que haya alguien conectado."],
+      ["Para mover el puntero hacia ABAJO, ¿qué usas?", ["y positiva", "y negativa", "x negativa"], 0, "En las pantallas, la y crece hacia abajo."],
+      ["¿Por qué se elige la distribución del teclado?", ["Para cambiar el idioma del Bluetooth", "Para que el mouse sea más rápido", "Porque la misma tecla escribe símbolos distintos según el teclado de la computadora"], 2, "Por ejemplo, la ñ existe en el teclado de México; en el de EUA esa tecla escribe ;."]
+    ]
+  },
+
   /* ── 🎮 Juegos con el motor de juegos (pantalla) ───────────────── */
   juego_direcciones: {
     n: 1, t: 20, con: "juego",
@@ -1904,6 +1970,100 @@ var TUTORIAL_CONCEPTOS = {
       ["No responde a los botones", "Imprime la lectura del ADKey en el monitor serial y ajusta los rangos."],
       ["Una rueda gira al revés", "Cambia de lugar los dos cables de ese motor en el L298N."],
       ["Se va de lado", "Los motores nunca son iguales: ajusta el tiempo o la velocidad de cada uno."]
+    ]
+  },
+  grafica: {
+    titulo: "¿Cómo se dibuja la gráfica?",
+    analogia: "Es como un <b>electrocardiograma</b>: el sensor manda números muchas veces por segundo y el Monitor Serial los va dibujando uno tras otro, formando una línea.",
+    nodos: [
+      ["pot", "🎛️", "Perilla", 50],
+      ["esp", "📟", "ESP32", 180],
+      ["pc", "📈", "Gráfica", 310]
+    ],
+    enlaces: [
+      ["pot", "esp", "voltaje"],
+      ["esp", "pc", "perilla=512"]
+    ],
+    glosario: [
+      ["Potenciómetro", "Una resistencia que cambia al girar la perilla."],
+      ["ADC", "Convierte el voltaje en un número (de 0 a 1023 con 10 bits)."],
+      ["nombre=valor", "El formato que el monitor sabe graficar."],
+      ["CSV", "Un archivo de texto con columnas separadas por comas; Excel lo abre."]
+    ],
+    problemas: [
+      ["La gráfica no aparece", "Revisa que los renglones digan nombre=valor y abre la pestaña 📈 Gráfica."],
+      ["La línea no se mueve", "Revisa que la pata del centro esté en el pin 34."],
+      ["Va al revés", "Intercambia los cables de 3.3V y GND del potenciómetro."]
+    ]
+  },
+  telegram: {
+    titulo: "¿Cómo llega tu mensaje a la ESP32?",
+    analogia: "Telegram es como una <b>oficina de correos</b>: tu celular deja la carta y la ESP32 pasa cada segundo a preguntar si tiene correspondencia. Para contestar, deja su respuesta en la misma oficina.",
+    nodos: [
+      ["cel", "📱", "Celular", 50],
+      ["tg", "☁️", "Telegram", 180],
+      ["esp", "📟", "ESP32", 310]
+    ],
+    enlaces: [
+      ["cel", "tg", "/encender", true],
+      ["tg", "esp", "HTTPS", true]
+    ],
+    glosario: [
+      ["Bot", "Una cuenta de Telegram manejada por un programa."],
+      ["Token", "La contraseña de tu bot. Quien la tenga puede controlarlo."],
+      ["Chat", "El número de cada conversación; sirve para contestar."],
+      ["HTTPS", "Conexión cifrada con un servidor de internet."]
+    ],
+    problemas: [
+      ["Dice «revisa el token»", "Copia el token completo, sin espacios, tal como te lo dio @BotFather."],
+      ["No contesta", "Revisa que el WiFi esté conectado y que escribas exactamente /encender."],
+      ["Tarda un poco", "Es normal que tarde 1 o 2 segundos: la ESP32 revisa una vez por segundo."]
+    ]
+  },
+  panel_web: {
+    titulo: "¿Cómo funciona el panel web?",
+    analogia: "La ESP32 se vuelve una <b>pequeña página web</b>, como una tienda con mostrador: el celular entra, ve los botones y, cuando tocas uno, le pasa un papelito a la ESP32 con lo que pediste.",
+    nodos: [
+      ["cel", "📱", "Celular", 50],
+      ["wifi", "📶", "Red WiFi", 180],
+      ["esp", "📟", "ESP32 (servidor)", 310]
+    ],
+    enlaces: [
+      ["cel", "wifi", "", true],
+      ["wifi", "esp", "HTTP", true]
+    ],
+    glosario: [
+      ["Servidor web", "Programa que entrega páginas cuando alguien las pide."],
+      ["Dirección IP", "El número de la ESP32 en la red, por ejemplo 192.168.1.50."],
+      ["microdot", "La librería del firmware que hace el servidor web."],
+      ["Tarea", "Parte del programa que trabaja al mismo tiempo que el servidor."]
+    ],
+    problemas: [
+      ["La página no abre", "El celular debe estar en la misma red WiFi; apaga los datos móviles."],
+      ["El interruptor no hace nada", "Revisa que el nombre sea exactamente Luz en el panel y en «valor del control»."],
+      ["Dejó de responder", "No pongas un «repetir siempre» en el programa principal: usa una 🧵 tarea."]
+    ]
+  },
+  ble_hid: {
+    titulo: "¿Cómo se vuelve teclado la ESP32?",
+    analogia: "La ESP32 se presenta por Bluetooth diciendo <b>«soy un teclado»</b>. La computadora le cree y, desde ese momento, cada código que la ESP32 manda es como si alguien presionara esa tecla.",
+    nodos: [
+      ["esp", "📟", "ESP32", 60],
+      ["pc", "💻", "Computadora", 300]
+    ],
+    enlaces: [
+      ["esp", "pc", "Bluetooth LE: teclas y mouse"]
+    ],
+    glosario: [
+      ["HID", "Dispositivo de interfaz humana: teclados, mouse y controles."],
+      ["Emparejar", "Presentar los dos aparatos una vez; después se reconocen solos."],
+      ["Código de tecla", "El número de cada tecla (la A es el 4)."],
+      ["Distribución", "Qué símbolo escribe cada tecla según el idioma del teclado."]
+    ],
+    problemas: [
+      ["No aparece en el Bluetooth", "Revisa que el programa esté corriendo y busca «ESP32 Teclado» en Agregar dispositivo › Bluetooth."],
+      ["Escribe símbolos raros", "Elige la distribución que usa tu computadora (Latinoamérica o EUA)."],
+      ["Ya no se conecta", "Quita el dispositivo del Bluetooth de la computadora y vuelve a emparejarlo."]
     ]
   }
 };
